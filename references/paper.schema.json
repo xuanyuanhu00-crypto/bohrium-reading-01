@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:personal-research-os:literature-parsing:paper:0.1.0",
+  "title": "Personal Research OS literature-parsing v0.1.0 bundle",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "bundle_id": {"type": "string", "minLength": 1},
+    "run": {"$ref": "#/$defs/run"},
+    "documents": {"type": "array", "items": {"$ref": "#/$defs/document"}, "maxItems": 1},
+    "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+    "claims": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 0},
+    "artifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact"}, "maxItems": 1},
+    "issues": {"type": "array", "items": {"$ref": "#/$defs/issue"}}
+  },
+  "required": ["schema_version", "bundle_id", "run", "documents", "evidence", "claims", "artifacts", "issues"],
+  "additionalProperties": false,
+  "$defs": {
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/|[A-Za-z]:)(?!.*(?:^|/)\\.{1,2}(?:/|$))[^\\\\]+$"
+    },
+    "locator": {
+      "type": "object",
+      "properties": {
+        "kind": {"const": "pdf_page"},
+        "page_index": {"type": "integer", "minimum": 1},
+        "page_label": {"type": "string", "minLength": 1},
+        "bbox": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 1}, "minItems": 4, "maxItems": 4},
+        "section_path": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "table_number": {"type": "string", "minLength": 1},
+        "figure_number": {"type": "string", "minLength": 1}
+      },
+      "required": ["kind", "page_index"],
+      "additionalProperties": false
+    },
+    "metadata_source": {
+      "type": "object",
+      "properties": {"source": {"type": "string", "minLength": 1}, "locator": {"$ref": "#/$defs/locator"}},
+      "required": ["source"],
+      "additionalProperties": false
+    },
+    "doi_observation": {
+      "type": "object",
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "method": {"type": "string", "minLength": 1},
+        "raw_value": {"type": "string", "minLength": 1},
+        "locator": {"$ref": "#/$defs/locator"},
+        "checked_at": {"type": "string", "format": "date-time"}
+      },
+      "required": ["source", "method"],
+      "additionalProperties": false
+    },
+    "doi": {
+      "type": "object",
+      "properties": {
+        "status": {"enum": ["verified", "unverified", "not_found", "conflict"]},
+        "value": {"type": "string", "pattern": "^10\\.[0-9]+/\\S+$"},
+        "observations": {"type": "array", "items": {"$ref": "#/$defs/doi_observation"}, "minItems": 1}
+      },
+      "required": ["status", "observations"],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "status": {"enum": ["verified", "unverified"]}
+        }
+      },
+      "then": {"required": ["value"]},
+      "else": {
+        "not": {"required": ["value"]}
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "authors": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1},
+        "publication_year": {"type": "integer", "minimum": 1, "maximum": 9999},
+        "language": {"type": "string", "minLength": 1},
+        "doi": {"$ref": "#/$defs/doi"},
+        "field_sources": {
+          "type": "object",
+          "propertyNames": {"enum": ["title", "authors", "publication_year", "language"]},
+          "additionalProperties": {"$ref": "#/$defs/metadata_source"}
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "file": {
+      "type": "object",
+      "properties": {
+        "media_type": {"const": "application/pdf"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "path": {"$ref": "#/$defs/path"},
+        "page_count": {"type": "integer", "minimum": 0}
+      },
+      "required": ["media_type", "sha256"],
+      "additionalProperties": false
+    },
+    "table_cell": {
+      "type": "object",
+      "properties": {
+        "row_index": {"type": "integer", "minimum": 1},
+        "column_index": {"type": "integer", "minimum": 1},
+        "text": {"type": "string"},
+        "evidence_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true},
+        "role": {"enum": ["header", "data"]},
+        "unit": {"type": "string", "minLength": 1}
+      },
+      "required": ["row_index", "column_index", "text", "evidence_ids"],
+      "additionalProperties": false
+    },
+    "table": {
+      "type": "object",
+      "properties": {
+        "row_count": {"type": "integer", "minimum": 1},
+        "column_count": {"type": "integer", "minimum": 1},
+        "cells": {"type": "array", "items": {"$ref": "#/$defs/table_cell"}, "minItems": 1}
+      },
+      "required": ["row_count", "column_count", "cells"],
+      "additionalProperties": false
+    },
+    "block": {
+      "type": "object",
+      "properties": {
+        "role": {
+          "enum": [
+            "title",
+            "heading",
+            "paragraph",
+            "figure_caption",
+            "table_caption",
+            "table",
+            "reference_entry",
+            "other"
+          ]
+        },
+        "evidence_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true},
+        "heading_level": {"type": "integer", "minimum": 1},
+        "table": {"$ref": "#/$defs/table"}
+      },
+      "required": ["role", "evidence_ids"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"required": ["heading_level"]},
+          "then": {
+            "properties": {"role": {"const": "heading"}}
+          }
+        },
+        {
+          "if": {"required": ["table"]},
+          "then": {
+            "properties": {"role": {"const": "table"}}
+          }
+        }
+      ]
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "document_id": {"type": "string", "minLength": 1},
+        "kind": {"const": "literature"},
+        "metadata": {"$ref": "#/$defs/metadata"},
+        "file": {"$ref": "#/$defs/file"},
+        "blocks": {"type": "array", "items": {"$ref": "#/$defs/block"}}
+      },
+      "required": ["document_id", "kind", "metadata", "file"],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "evidence_id": {"type": "string", "minLength": 1},
+        "document_id": {"type": "string", "minLength": 1},
+        "created_by_run_id": {"type": "string", "minLength": 1},
+        "locator": {"$ref": "#/$defs/locator"},
+        "excerpt": {
+          "type": "object",
+          "properties": {
+            "text": {"type": "string", "minLength": 1},
+            "method": {"enum": ["native_text", "ocr", "manual"]},
+            "language": {"type": "string", "minLength": 1}
+          },
+          "required": ["text", "method"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["evidence_id", "document_id", "created_by_run_id", "locator"],
+      "additionalProperties": false
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "run_id": {"type": "string", "minLength": 1},
+        "skill": {"const": "literature-parsing"},
+        "skill_version": {"type": "string", "minLength": 1},
+        "started_at": {"type": "string", "format": "date-time"},
+        "finished_at": {"type": "string", "format": "date-time"},
+        "scope": {"type": "string", "minLength": 1},
+        "status": {"enum": ["succeeded", "partial", "failed"]},
+        "parent_bundle_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {"name": {"type": "string", "minLength": 1}, "version": {"type": "string", "minLength": 1}},
+            "required": ["name", "version"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["run_id", "skill", "skill_version", "started_at", "scope", "status", "parent_bundle_ids"],
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "artifact_id": {"type": "string", "minLength": 1},
+        "created_by_run_id": {"type": "string", "minLength": 1},
+        "media_type": {"const": "text/markdown"},
+        "path": {"const": "paper.md"},
+        "evidence_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "claim_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "maxItems": 0}
+      },
+      "required": ["artifact_id", "created_by_run_id", "media_type", "path", "evidence_ids", "claim_ids"],
+      "additionalProperties": false
+    },
+    "issue": {
+      "type": "object",
+      "properties": {
+        "code": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]*$"},
+        "severity": {"enum": ["info", "warning", "error"]},
+        "message": {"type": "string", "minLength": 1},
+        "document_id": {"type": "string", "minLength": 1},
+        "evidence_id": {"type": "string", "minLength": 1},
+        "locator": {"$ref": "#/$defs/locator"}
+      },
+      "required": ["code", "severity", "message"],
+      "additionalProperties": false
+    }
+  }
+}
