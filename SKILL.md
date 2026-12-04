@@ -46,17 +46,14 @@ description: >
    `python3 /skills/weekly-skill/scripts/map_result.py --bundle /app/work/<名字>/paper.json --case /input/case.json --output /app/output/result.json`
    装配时重新校验 `paper.json` 的 Schema 与证据引用；校验失败时先修正解析包，再重新装配。
    生成含 `status/status_reason/sources/uncertainty/not_reported/change_records`
-   的骨架。将需进一步抽取或回答的业务字段存为 JSON 对象，使用 `--fields /app/work/case-fields.json` 重新装配。
+   的骨架。把非表格答案存为 `case-fields.json`，再把字段到原文证据 ID 的对应关系存为 `field-evidence.json`，例如 `{"样本量":["<正文 evidence_id>"]}`。同时传入 `--fields /app/work/case-fields.json --field-evidence /app/work/field-evidence.json` 重新装配。
    表格直接值优先用 `--table-fields /app/work/table-fields.json --source-pdf <原PDF>`。装配器按表号和各级表头重查，并回原页验证数值与行名同排、与表头同列。跨页表保留两页定位。回查失败将该字段列入不确定性，勿改用手填值绕过。
    例如 `{"最高密度":{"table_number":"1","row":"W (wall)","column":"Highest Initial Volumetric Density (kg/m3)","page":5}}`。
    字段名采用案例契约；可传 `header_row`、`row_key_column` 和 `parent_headers`（如 `{"1":"Wet"}`）。
    装配器直接回填找到的值，并把足以回查该字段的单元格和表头写入 `sources`；没有唯一证据或类型不符时留待复核。
-   含脚注、复合单位或需要换算的值先回查原文，再按任务要求提供手工核对的字段。
-   逐个传入 `--source-evidence <block_id>` 将已核对的单元格及其行列证据写入最终 `sources`。
-   能用 Python 从 paper.json 精确抽取、过滤、换算的，写 Python 做；
-   只有需要语义判断的（如判断某句是否支持某结论）才用模型，并控制请求预算
-   （每案例 ≤64 次）。证据不足的字段填契约缺失值并记入 `not_reported`，禁止编造。
-5. **自检**：运行 `python3 /skills/weekly-skill/scripts/case_contract.py /input/case.json /app/output/result.json`，检查字段、类型、状态和 `case_id`。另运行 `python3 /skills/weekly-skill/scripts/validate_paper.py /app/work/<名字>/paper.json`，核对跨页表格的连续页码、单元格证据和坐标。用 `sources` 回查证据，抽样回看原页确认坐标与原文；跨栏、跨页表格及每个 OCR 区域诊断必须回看原页。`other` 可能是用于回查的页脚或页码，不纳入章节正文。
+   直接录入的正文数值必须出现在绑定的正文引文中，并人工核对对象、量纲和口径。换算值先回查原值、单位与公式，依据契约记录其推导过程。`--source-evidence <block_id>` 用于补充通用引文。控制模型请求预算（每案例 ≤64 次）。
+   证据不足时保留已核实答案，把待确认字段与原因写入 `uncertainty`。契约允许空值时用 `null`，禁止空值时保留待确认记录。只有确认全文未报告时才记入 `not_reported`。
+5. **自检**：运行 `python3 /skills/weekly-skill/scripts/case_contract.py /input/case.json /app/output/result.json`，检查字段、类型、状态、证据绑定和 `case_id`。对已明确记录待确认字段的部分结果可加 `--allow-partial`。另运行 `python3 /skills/weekly-skill/scripts/validate_paper.py /app/work/<名字>/paper.json`，核对跨页表格的连续页码、单元格证据和坐标。用 `sources` 回查证据，抽样回看原页确认坐标与原文；跨栏、跨页表格及每个 OCR 区域诊断必须回看原页。`other` 可能是用于回查的页脚或页码，不纳入章节正文。
 
 ## 证据规则
 

@@ -57,7 +57,7 @@
 
 ## 自查
 
-针对案例时，使用 `map_result.py --case <case.json>` 代替 `--case-id`。用 `--fields` 补充有证据的案例字段，最后运行 `python scripts/case_contract.py case.json result.json`。典型 PLOS 出版页脚与独立印刷页码保留为 `other` 证据，章节正文排除这些区块。
+针对案例时，使用 `map_result.py --case <case.json>`。用 `--fields values.json --field-evidence bindings.json` 提供正文答案和逐字段证据 ID，如 `{"sample_size":["<evidence_id>"]}`。表格值使用 `--table-fields selectors.json --source-pdf paper.pdf` 复核原页行列。最后运行 `python scripts/case_contract.py case.json result.json`。如果必填字段因证据不足且契约禁止空值，装配器保留已核实的答案，并在 `uncertainty` 中点名该字段。可用 `--allow-partial` 检查这类部分结果。典型 PLOS 出版页脚与独立印刷页码保留为 `other` 证据，章节正文排除这些区块。
 
 ```
 pip install -r requirements.txt

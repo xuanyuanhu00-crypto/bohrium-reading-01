@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 from contextlib import nullcontext
 import datetime
+from decimal import Decimal
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -24,7 +25,7 @@ import math
 from pathlib import Path
 import re
 
-from case_contract import CORE, complete, fields, load, matches
+from case_contract import CORE, PARSED_FIELDS, complete, fields, load, matches
 from query_table import audit_sources, lookup
 from validate_paper import validate_bundle
 
@@ -35,6 +36,10 @@ WARNING_UNCERTAIN = {
 }
 NOT_REPORTED_CODES = {"OCR_REQUIRED", "NO_TEXT", "PAGE_READ_FAILED", "METADATA_MISSING"}
 STATUS_MAP = {"succeeded": "success", "partial": "partial", "failed": "failed"}
+NUMBER_TOKEN = re.compile(
+    r"(?<![\w.])[+-]?(?:(?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]+)?|\.[0-9]+)"
+    r"(?:[eE][+-]?[0-9]+)?(?![0-9]|\.[0-9])"
+)
 
 
 def loc(issue_or_ev):
@@ -176,6 +181,44 @@ def add_selected_sources(result, evidence_ids):
             existing.add(evidence_id)
 
 
+def bind_manual_sources(result, supplied, bindings, declared):
+    if not isinstance(supplied, dict) or not isinstance(bindings, dict):
+        raise ValueError("Expected JSON objects for case values and field evidence")
+    invalid = (supplied.keys() - declared.keys()) | (supplied.keys() & (CORE.keys() | PARSED_FIELDS))
+    if invalid:
+        raise ValueError("Manual values require declared case-specific fields: " + ", ".join(sorted(invalid)))
+    if bindings.keys() - supplied.keys():
+        raise ValueError("Field evidence must refer to supplied case values")
+    evidence = {record["evidence_id"]: record for record in result["evidence"]}
+    table_evidence = {eid for table in result["tables"] for entry in (table, *table["cells"])
+                      for eid in entry.get("evidence_ids", [])}
+    for field, identifiers in bindings.items():
+        if not isinstance(identifiers, list) or not identifiers or any(not isinstance(eid, str) for eid in identifiers):
+            raise ValueError(f"Expected a nonempty list of evidence IDs for {field}")
+        sources = []
+        for eid in dict.fromkeys(identifiers):
+            record = evidence.get(eid, {})
+            locator = record.get("locator", {})
+            quote = record.get("excerpt", {}).get("text", "")
+            if locator.get("bbox") and quote.strip():
+                sources.append({"field": field, "page": locator["page_index"], "bbox": locator["bbox"],
+                                "quote": quote, "block_id": eid, "note": "case field quote"})
+        value = supplied[field]
+        reason = None
+        if len(sources) != len(set(identifiers)):
+            reason = "字段引用缺少有效的原页坐标或引文"
+        elif type(value) in (int, float):
+            text_sources = [source for source in sources if source["block_id"] not in table_evidence]
+            tokens = {Decimal(token.replace(",", "")) for source in text_sources
+                      for token in NUMBER_TOKEN.findall(source["quote"].replace("−", "-"))}
+            if Decimal(str(value)) not in tokens:
+                reason = "正文引文未直接报告该数值；表格值须按行列核对"
+        if reason:
+            result["uncertainty"].append({"fields": [field], "reason": reason})
+        else:
+            result["sources"].extend(sources)
+
+
 def table_selector(raw):
     if not isinstance(raw, dict) or set(raw) - {
         "row", "column", "table_number", "page", "header_row", "row_key_column", "parent_headers"
@@ -202,7 +245,7 @@ def table_selector(raw):
 def cell_value(text, spec):
     if matches(text, spec):
         return text
-    cleaned = text.strip().replace("−", "-")
+    cleaned = text.strip().replace("−", "-").rstrip("*†‡").rstrip()
     if re.fullmatch(r"[+-]?[0-9]+", cleaned):
         typed = int(cleaned)
     elif re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", cleaned):
@@ -245,7 +288,8 @@ def main(argv=None):
     case_args = ap.add_mutually_exclusive_group(required=True)
     case_args.add_argument("--case-id")
     case_args.add_argument("--case", type=Path)
-    ap.add_argument("--fields", type=Path, help="JSON object with evidence-backed case values")
+    ap.add_argument("--fields", type=Path, help="JSON object with case values")
+    ap.add_argument("--field-evidence", type=Path, help="JSON object mapping each manual field to evidence IDs")
     ap.add_argument("--table-fields", type=Path, help="JSON object mapping case fields to table queries")
     ap.add_argument("--source-pdf", type=Path, help="re-read evidence boxes against the original PDF for table queries")
     ap.add_argument("--source-evidence", action="append", default=[], metavar="ID",
@@ -255,9 +299,11 @@ def main(argv=None):
 
     if (args.fields or args.table_fields) and not args.case:
         ap.error("--fields and --table-fields require --case")
+    if args.field_evidence and not args.fields:
+        ap.error("--field-evidence requires --fields")
     if args.source_pdf and not args.table_fields:
         ap.error("--source-pdf requires --table-fields")
-    inputs = [path for path in (args.bundle, args.case, args.fields, args.table_fields, args.source_pdf)
+    inputs = [path for path in (args.bundle, args.case, args.fields, args.field_evidence, args.table_fields, args.source_pdf)
               if path is not None]
     output_key = str(args.output.resolve()).casefold()
     if any(str(path.resolve()).casefold() == output_key for path in inputs):
@@ -270,6 +316,8 @@ def main(argv=None):
             add_selected_sources(result, args.source_evidence)
         if case is not None:
             supplied = load(args.fields) if args.fields else {}
+            bindings = load(args.field_evidence) if args.field_evidence else {}
+            bind_manual_sources(result, supplied, bindings, fields(case))
             if args.table_fields:
                 opened = nullcontext()
                 if args.source_pdf:
@@ -285,10 +333,11 @@ def main(argv=None):
     except (OSError, ValueError, TypeError, KeyError) as error:
         ap.exit(1, f"Could not map paper bundle: {error}\n")
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     r = result
     print(f"status={r['status']} | sources={len(r['sources'])} uncertainty={len(r['uncertainty'])} "
-          f"not_reported={len(r['not_reported'])} sections={len(r['sections'])} tables={len(r['tables'])}")
+          f"not_reported={len(r['not_reported'])} sections={len(r.get('sections') or [])} "
+          f"tables={len(r.get('tables') or [])}")
     return 0
 
 
