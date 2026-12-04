@@ -118,7 +118,10 @@
       "properties": {
         "row_count": {"type": "integer", "minimum": 1},
         "column_count": {"type": "integer", "minimum": 1},
-        "cells": {"type": "array", "items": {"$ref": "#/$defs/table_cell"}, "minItems": 1}
+        "cells": {"type": "array", "items": {"$ref": "#/$defs/table_cell"}, "minItems": 1},
+        "table_number": {"type": "string", "minLength": 1},
+        "page_span": {"type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 2, "uniqueItems": true},
+        "reconstructed": {"type": "boolean"}
       },
       "required": ["row_count", "column_count", "cells"],
       "additionalProperties": false

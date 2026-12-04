@@ -1,0 +1,8 @@
+{
+  "case_id": "synthetic-pdf-demo",
+  "output_contract": {
+    "document": "object",
+    "sections": "array",
+    "tables": "array"
+  }
+}

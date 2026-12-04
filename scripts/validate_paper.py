@@ -94,6 +94,7 @@ def validate_bundle(bundle):
             if "table" in block:
                 table = block["table"]
                 positions = set()
+                cell_pages = set()
                 for offset, cell in enumerate(table["cells"]):
                     cell_field = f"{field}.table.cells[{offset}]"
                     row, col = cell["row_index"], cell["column_index"]
@@ -101,6 +102,17 @@ def validate_bundle(bundle):
                         raise ValueError(f"{cell_field}: duplicate or out-of-range cell position")
                     positions.add((row, col))
                     check_evidence_ids(cell["evidence_ids"], evidence, f"{cell_field}.evidence_ids")
+                    cell_pages.update(evidence[evidence_id]["locator"]["page_index"]
+                                      for evidence_id in cell["evidence_ids"])
+                page_span = table.get("page_span")
+                if page_span:
+                    if (list(page_span) != sorted(page_span) or
+                            any(b - a != 1 for a, b in zip(page_span, page_span[1:]))):
+                        raise ValueError(f"{field}.table.page_span: expected ordered consecutive physical pages")
+                    if not table.get("reconstructed") or not cell_pages <= set(page_span):
+                        raise ValueError(f"{field}.table: cross-page cells require reconstruction and matching page_span")
+                elif table.get("reconstructed"):
+                    raise ValueError(f"{field}.table: reconstructed table requires page_span")
 
     for index, artifact in enumerate(bundle["artifacts"]):
         field = f"artifacts[{index}]"

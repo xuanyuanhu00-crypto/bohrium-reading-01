@@ -6,8 +6,6 @@ description: >
   用于「文献文档解析」类任务：给一份或多份本地 PDF，需要提取、问答、核验并把
   关键结论指回原文页码与坐标时调用。不用于理解科学内容本身——图表公式按结构
   元素识别，不做语义解读。
-metadata:
-  version: "0.2.2"
 ---
 
 # 文献文档解析（阅读01）
@@ -26,14 +24,21 @@ metadata:
    每份 PDF 产出一个目录，含 `paper.json`（结构化解析：元数据、按阅读顺序排列的
    blocks、逐条 evidence 的 page/bbox/摘录、issues 诊断）。`run.status` 为
    `succeeded` / `partial` / `failed`；`failed` 时读 `issues` 里的原因。
+   解析后处理会保守合并明确的跨页续表：仅当表号相同、续页含 `continued`/续表、
+   物理页相邻且列数一致时合并；重复表头只保留一次，单元格证据仍指向原页，
+   表格记录 `page_span` 与 `reconstructed`。不能匹配的续表保持分离并记录
+   `TABLE_CONTINUATION_UNRESOLVED`，不得猜测拼接。
+   若 `issues` 含 `OCR_REQUIRED` / `OCR_REGION_REVIEW_REQUIRED`，先按下方
+   「异常处理」用 `ocr_backfill.py` 补提扫描页与图片区域，再继续装配。
 3. **装配契约输出**：
    `python3 /skills/weekly-skill/scripts/map_result.py --bundle /app/work/<名字>/paper.json --case /input/case.json --output /app/output/result.json`
+   装配时重新校验 `paper.json` 的 Schema 与证据引用；校验失败时先修正解析包，再重新装配。
    生成含 `status/status_reason/sources/uncertainty/not_reported/change_records`
    的骨架。将需进一步抽取或回答的业务字段存为 JSON 对象，使用 `--fields /app/work/case-fields.json` 重新装配。
    能用 Python 从 paper.json 精确抽取、过滤、换算的，写 Python 做；
    只有需要语义判断的（如判断某句是否支持某结论）才用模型，并控制请求预算
    （每案例 ≤64 次）。证据不足的字段填契约缺失值并记入 `not_reported`，禁止编造。
-4. **自检**：运行 `python3 /skills/weekly-skill/scripts/case_contract.py /input/case.json /app/output/result.json`，检查字段、类型、状态和 `case_id`。用 `sources` 回查证据，抽样回看原页确认坐标与原文。`other` 可能是用于回查的页脚或页码，不纳入章节正文。
+4. **自检**：运行 `python3 /skills/weekly-skill/scripts/case_contract.py /input/case.json /app/output/result.json`，检查字段、类型、状态和 `case_id`。另运行 `python3 /skills/weekly-skill/scripts/validate_paper.py /app/work/<名字>/paper.json`，核对跨页表格的连续页码、单元格证据和坐标。用 `sources` 回查证据，抽样回看原页确认坐标与原文；跨栏、跨页表格及每个 OCR 区域诊断必须回看原页。`other` 可能是用于回查的页脚或页码，不纳入章节正文。
 
 ## 证据规则
 
@@ -51,8 +56,18 @@ metadata:
 
 - PDF 缺失/损坏/加密：对应案例 `status=failed` 或 `partial`，原因写入 `status_reason`
   与 `issues`，不编造内容。
-- 扫描页无文字层（`OCR_REQUIRED`）：如环境有 OCR 工具可回看原页识别；否则如实
-  记入 `not_reported`。
+- 扫描页无文字层（`OCR_REQUIRED`）：先运行
+  `python3 /skills/weekly-skill/scripts/ocr_backfill.py --bundle /app/work/<名字>/paper.json --pdf <原文.pdf> --out /app/work/<名字>/paper.ocr.json`
+  做整页 OCR 补提：环境有 poppler（pdftoppm）+ tesseract 时，识别文本以
+  `excerpt.method=ocr`、物理页码写回证据并挂入正文块，全部诊断消化后 run.status
+  自动提升；工具不可用（退出码 3）时如实交付已有结果，未补提页保持
+  `OCR_REQUIRED` 诊断并记入 `not_reported`。补提后装配时把 `--bundle` 指向
+  `paper.ocr.json`。
+- 局部扫描或图片型区域（`OCR_REGION_REVIEW_REQUIRED`）：同一 `ocr_backfill.py`
+  仅渲染并补提 issue 给出的区域，新证据保留区域 bbox，与同页原生文字按归一化
+  文本去重；低置信度（<60）的数字/单位词记 `NUMERIC_GLYPH_REVIEW_REQUIRED`，
+  引用前回看原页。脚本核对原 PDF 的 SHA-256，避免混入另一份文件的 OCR 证据。
+  普通图件不强行 OCR，记录人工判定即可。
 - 复杂表格（合并表头、多层表头、跨页续表）：能还原的给行列单元格；不能可靠还原
   的保留 `TABLE_STRUCTURE_UNCERTAIN` 诊断并给可见文字，不虚构结构。
 - 数值/符号：负号、上下标、希腊字母以原文为准；出现 `NUMERIC_GLYPH_REVIEW_REQUIRED`

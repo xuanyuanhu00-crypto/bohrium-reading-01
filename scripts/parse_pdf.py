@@ -15,7 +15,7 @@ from pdf_extract import extract_pdf
 from validate_paper import validate_bundle
 
 
-SKILL_VERSION = "0.1.1"
+SKILL_VERSION = "0.2.0"
 SCHEMA_VERSION = "0.1.0"
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 

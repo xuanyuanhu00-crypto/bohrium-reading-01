@@ -1,7 +1,7 @@
 """map_result.py — v0.1.1 paper.json(bundle) -> 竞赛 result.json（接口草案 v0.2）。
 
 薄映射，确定性，无模型调用。用法：
-    python map_result.py --bundle paper.json --case-id <id> --output result.json
+    python map_result.py --bundle paper.json --case /input/case.json --output result.json
 
 映射规则（每步记入 change_records）：
   run.status:  succeeded->success, partial->partial, failed->failed
@@ -20,10 +20,13 @@ import json
 from pathlib import Path
 
 from case_contract import complete, load
+from validate_paper import validate_bundle
+from validate_paper import validate_bundle
 
 WARNING_UNCERTAIN = {
     "FORMULA_REVIEW_REQUIRED", "NUMERIC_GLYPH_REVIEW_REQUIRED",
-    "TABLE_STRUCTURE_UNCERTAIN", "GLYPH_UNRESOLVED", "DOI_CONFLICT",
+    "TABLE_STRUCTURE_UNCERTAIN", "TABLE_CONTINUATION_UNRESOLVED",
+    "OCR_REGION_REVIEW_REQUIRED", "GLYPH_UNRESOLVED", "DOI_CONFLICT",
 }
 NOT_REPORTED_CODES = {"OCR_REQUIRED", "NO_TEXT", "PAGE_READ_FAILED", "METADATA_MISSING"}
 STATUS_MAP = {"succeeded": "success", "partial": "partial", "failed": "failed"}
@@ -58,6 +61,7 @@ def build_sections(blocks):
 
 
 def map_bundle(bundle: dict, case_id: str) -> dict:
+    validate_bundle(bundle)
     changes = []
 
     def record(field, old, new, reason):
@@ -162,11 +166,19 @@ def main(argv=None):
 
     if args.fields and not args.case:
         ap.error("--fields requires --case")
-    bundle = load(args.bundle)
-    case = load(args.case) if args.case else None
-    result = map_bundle(bundle, case["case_id"] if case is not None else args.case_id)
-    if case is not None:
-        result = complete(case, result, load(args.fields) if args.fields else None)
+    inputs = [path for path in (args.bundle, args.case, args.fields) if path is not None]
+    output_key = str(args.output.resolve()).casefold()
+    if any(str(path.resolve()).casefold() == output_key for path in inputs):
+        ap.error("--output must differ from every input file")
+    try:
+        bundle = load(args.bundle)
+        validate_bundle(bundle)
+        case = load(args.case) if args.case else None
+        result = map_bundle(bundle, case["case_id"] if case is not None else args.case_id)
+        if case is not None:
+            result = complete(case, result, load(args.fields) if args.fields else None)
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        ap.exit(1, f"Could not map paper bundle: {error}\n")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     r = result

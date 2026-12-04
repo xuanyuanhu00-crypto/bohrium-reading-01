@@ -80,6 +80,36 @@ def add_issue(result, document_id, code, severity, message, locator=None):
     result.issues.append(issue)
 
 
+def ocr_review_regions(page, words):
+    """Return suspicious large image regions on pages that also have native text.
+
+    This is a review trigger, not a claim that every large figure needs OCR. A
+    full-page image with a sparse text overlay and a large text-free image region
+    beside substantial native body text are the two targeted failure modes.
+    """
+    if not words or page.width <= 0 or page.height <= 0:
+        return []
+    page_area = page.width * page.height
+    total_chars = sum(len(word.get("text", "").strip()) for word in words)
+    findings = []
+    for image in page.images:
+        try:
+            box = (image["x0"], image["top"], image["x1"], image["bottom"])
+            area = max(0, box[2] - box[0]) * max(0, box[3] - box[1])
+        except (KeyError, TypeError):
+            continue
+        if area <= 0:
+            continue
+        coverage = area / page_area
+        inside_chars = sum(len(word.get("text", "").strip()) for word in words if inside(word, box))
+        outside_chars = total_chars - inside_chars
+        full_overlay = coverage >= 0.80 and total_chars < 120
+        partial_scan = coverage >= 0.35 and inside_chars <= 10 and outside_chars >= 40
+        if full_overlay or partial_scan:
+            findings.append((box, "full_page_overlay" if full_overlay else "text_free_image_region"))
+    return findings
+
+
 def combined_bbox(first, second):
     return (min(first[0], second[0]), min(first[1], second[1]), max(first[2], second[2]), max(first[3], second[3]))
 
@@ -236,6 +266,31 @@ def ordered_units(words_nt, lines, tables, page, main_ratio=0.55):
     if not asymmetric:
         return reading_order(lines, tables, page)
 
+    # Title/byline bands may span a gutter that applies only to the affiliation
+    # columns below. Preserve those full-width lines before column assignment;
+    # otherwise the first words of each title line are moved into a sidebar.
+    body_size = median(word["size"] for word in words_nt)
+    title_bands = [
+        line for line in lines
+        if line.bbox[1] < page.bbox[1] + 0.30 * page.height
+        and line.bbox[2] - line.bbox[0] >= 0.40 * page.width
+        and line.size >= max(14, 1.26 * body_size)
+        and any(line.bbox[0] < g0 and line.bbox[2] > g1 for g0, g1 in gutters)
+    ]
+    if title_bands:
+        band_bottom = max(line.bbox[3] for line in title_bands)
+        for line in sorted(lines, key=lambda item: (item.bbox[1], item.bbox[0])):
+            if line in title_bands or line.bbox[1] < band_bottom:
+                continue
+            if (line.bold and line.bbox[1] < page.bbox[1] + 0.35 * page.height
+                    and 0 <= line.bbox[1] - band_bottom <= 30):
+                title_bands.append(line)
+                band_bottom = line.bbox[3]
+            else:
+                break
+    layout_words = [word for word in words_nt
+                    if not any(inside(word, line.bbox) for line in title_bands)]
+
     def col_of(box):
         cx = (box[0] + box[2]) / 2
         for i, (g0, _) in enumerate(gutters):
@@ -244,7 +299,7 @@ def ordered_units(words_nt, lines, tables, page, main_ratio=0.55):
         return len(gutters)
 
     groups = {}
-    for w in words_nt:
+    for w in layout_words:
         groups.setdefault(col_of((w["x0"], 0, w["x1"], 0)), []).append(w)
     col_lines = {i: text_lines(g) for i, g in groups.items()}
     col_tables = {}
@@ -257,7 +312,7 @@ def ordered_units(words_nt, lines, tables, page, main_ratio=0.55):
         merged = sorted(col_lines.get(i, []) + col_tables.get(i, []),
                         key=lambda u: (u.bbox[1], u.bbox[0]))
         units.extend(merged)
-    return units
+    return sorted(title_bands, key=lambda line: (line.bbox[1], line.bbox[0])) + units
 
 
 def metadata_string(value):
@@ -325,8 +380,7 @@ def section_text(text):
 
 def first_page_metadata(result, lines, page, page_label, body_size):
     """Use a prominent title band and layout-anchored, marked author byline."""
-    if "title" in result.metadata:
-        return set()
+    existing_title = result.metadata.get("title")
     candidates = [line for line in lines if line.bbox[1] < page.bbox[1] + .29 * page.height and
                   line.size >= max(14, 1.26 * body_size) and len(line.text) >= 8 and
                   not SECTION.fullmatch(section_text(line.text))]
@@ -343,6 +397,9 @@ def first_page_metadata(result, lines, page, page_label, body_size):
     title = " ".join(line.text for line in title_lines)
     if len(title) < 12:
         return set()
+    if existing_title:
+        canonical = lambda value: "".join(char for char in value.casefold() if char.isalnum())
+        return {id(line) for line in title_lines} if canonical(title) == canonical(existing_title) else set()
     sources = result.metadata.setdefault("field_sources", {})
     result.metadata["title"] = title
     sources["title"] = {"source": "首页标题版面", "locator": page_locator(page, 1, box, page_label)}
@@ -413,9 +470,129 @@ def add_table(result, document_id, run_id, table, locator, page, page_label):
                           "table": {"row_count": len(rows), "column_count": len(rows[0]), "cells": cells}})
 
 
+def _block_text(block, evidence_by_id):
+    return "\n".join(
+        evidence_by_id[evidence_id].get("excerpt", {}).get("text", "")
+        for evidence_id in block.get("evidence_ids", []) if evidence_id in evidence_by_id
+    ).strip()
+
+
+def _block_page(block, evidence_by_id):
+    for evidence_id in block.get("evidence_ids", []):
+        record = evidence_by_id.get(evidence_id)
+        if record:
+            return record["locator"].get("page_index")
+    return None
+
+
+def _caption_details(block, evidence_by_id):
+    if block.get("role") != "table_caption":
+        return None
+    text = _block_text(block, evidence_by_id)
+    match = re.match(r"^(?:table\s+|表\s*)([Ss]?\d+[A-Za-z]?)", text, re.I)
+    if not match:
+        return None
+    return {
+        "number": match[1],
+        "continued": bool(re.search(r"\bcontinued\b|\bcontin\.?\b|续\s*表", text, re.I)),
+        "page": _block_page(block, evidence_by_id),
+    }
+
+
+def merge_cross_page_tables(result, document_id):
+    """Merge only explicit, adjacent-page continuations with matching columns.
+
+    Cell evidence remains attached to its original physical page. Unresolvable
+    continuations stay separate and receive a warning instead of being guessed.
+    """
+    evidence_by_id = {record["evidence_id"]: record for record in result.evidence}
+    captions = {index: _caption_details(block, evidence_by_id)
+                for index, block in enumerate(result.blocks)}
+    entries = []
+    for index, block in enumerate(result.blocks):
+        if block.get("role") != "table" or "table" not in block:
+            continue
+        page = _block_page(block, evidence_by_id)
+        caption = None
+        for caption_index in range(index - 1, max(-1, index - 4), -1):
+            if result.blocks[caption_index].get("role") == "table":
+                break  # Do not associate a caption across an intervening table.
+            candidate = captions.get(caption_index)
+            if candidate and candidate["page"] == page:
+                caption = candidate
+                break
+        table = block["table"]
+        if caption:
+            table["table_number"] = caption["number"]
+            for cell in table["cells"]:
+                for evidence_id in cell["evidence_ids"]:
+                    if evidence_id in evidence_by_id:
+                        evidence_by_id[evidence_id]["locator"]["table_number"] = caption["number"]
+        entries.append({"index": index, "block": block, "table": table,
+                        "page": page, "caption": caption})
+
+    removed = set()
+    for current in entries:
+        if current["index"] in removed or not current["caption"] or not current["caption"]["continued"]:
+            continue
+        number = current["caption"]["number"]
+        target = None
+        if current["page"] is None:
+            add_issue(result, document_id, "TABLE_CONTINUATION_UNRESOLVED", "warning",
+                      "续表缺少可定位的物理页码；各页表格保持分离。")
+            continue
+        for candidate in entries:
+            if candidate["index"] >= current["index"] or candidate["index"] in removed:
+                continue
+            if candidate["table"].get("table_number") != number:
+                continue
+            pages = candidate["table"].get("page_span") or [candidate["page"]]
+            if pages[-1] == current["page"] - 1:
+                target = candidate
+        locator = next((evidence_by_id[evidence_id]["locator"]
+                        for evidence_id in current["block"]["evidence_ids"]
+                        if evidence_id in evidence_by_id), {"kind": "pdf_page", "page_index": current["page"]})
+        if target is None or target["table"]["column_count"] != current["table"]["column_count"]:
+            add_issue(result, document_id, "TABLE_CONTINUATION_UNRESOLVED", "warning",
+                      "检测到续表标记，但表号、相邻页序或列数不能可靠匹配；各页表格保持分离。", locator)
+            continue
+
+        destination = target["table"]
+        source = current["table"]
+        def row_values(table, row):
+            return [cell["text"].strip() for cell in sorted(
+                (cell for cell in table["cells"] if cell["row_index"] == row),
+                key=lambda cell: cell["column_index"])]
+        repeated_header = (source["row_count"] > 1 and destination["row_count"] >= 1
+                           and row_values(destination, 1) == row_values(source, 1))
+        skipped = 1 if repeated_header else 0
+        for cell in source["cells"]:
+            if repeated_header and cell["row_index"] == 1:
+                continue
+            moved = dict(cell)
+            moved["row_index"] = cell["row_index"] + destination["row_count"] - skipped
+            destination["cells"].append(moved)
+        destination["row_count"] += source["row_count"] - skipped
+        destination["page_span"] = (destination.get("page_span") or [target["page"]]) + [current["page"]]
+        destination["reconstructed"] = True
+        target["block"]["evidence_ids"].extend(
+            evidence_id for evidence_id in current["block"]["evidence_ids"]
+            if evidence_id not in target["block"]["evidence_ids"])
+        removed.add(current["index"])
+        add_issue(result, document_id, "TABLE_CONTINUATION_MERGED", "info",
+                  "按相同表号、明确续表标记、相邻物理页和一致列数合并跨页表格；"
+                  "单元格证据仍指向原页。", locator)
+
+    if removed:
+        result.blocks = [block for index, block in enumerate(result.blocks) if index not in removed]
+
+
 def parse_page(result, original, page_index, document_id, run_id, sections, observations):
     page = original if tuple(original.cropbox) == tuple(original.bbox) else original.crop(original.cropbox, strict=False)
-    words = page.extract_words(extra_attrs=["size", "fontname"], expand_ligatures=False)
+    # A 3 pt default merges adjacent words in several publisher fonts (notably
+    # some MDPI PDFs). 1.5 pt preserves word boundaries in those files while
+    # retaining pdfplumber's normal tolerance for kerning and superscripts.
+    words = page.extract_words(x_tolerance=1.5, extra_attrs=["size", "fontname"], expand_ligatures=False)
     locator = page_locator(page, page_index)
     if not words:
         if page.images:
@@ -454,6 +631,12 @@ def parse_page(result, original, page_index, document_id, run_id, sections, obse
         else:
             add_issue(result, document_id, "NO_TEXT", "warning", "页面只有页码，未检测到正文文字。", locator)
         return
+
+    for box, reason in ocr_review_regions(page, words):
+        add_issue(result, document_id, "OCR_REGION_REVIEW_REQUIRED", "warning",
+                  "大面积图像区域缺少可核对文本，可能为局部扫描页、扫描表格或图片型区域；"
+                  "需渲染并按坐标复核（%s）。" % reason,
+                  page_locator(page, page_index, box, page_label))
 
     body_size = median(word["size"] for word in words)
     title_lines = first_page_metadata(result, lines, page, page_label, body_size) if page_index == 1 else set()
@@ -565,6 +748,7 @@ def extract_pdf(source_bytes, document_id, run_id):
                 except KNOWN_PDF_ERRORS:
                     locator = {"kind": "pdf_page", "page_index": page_index}
                     add_issue(result, document_id, "PAGE_READ_FAILED", "error", "页面解析失败，请检查源页。", locator)
+            merge_cross_page_tables(result, document_id)
     except (PDFPasswordIncorrect, PDFTextExtractionNotAllowed, *KNOWN_PDF_ERRORS) as error:
         cause = error.args[0] if isinstance(error, PdfminerException) and error.args else error
         if isinstance(cause, (PDFPasswordIncorrect, PDFTextExtractionNotAllowed)):

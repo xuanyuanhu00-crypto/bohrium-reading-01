@@ -1,0 +1,75 @@
+{
+  "scope": "Offline synthetic development self-check; no model or network calls.",
+  "source_sha256": "31066fb3f434b8bfe9e8d58e6fd4b3212438dae6e38925fc9888a36fb574cd7d",
+  "passed": true,
+  "checks": [
+    {
+      "name": "dependencies",
+      "passed": true,
+      "missing": []
+    },
+    {
+      "name": "unit_tests",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "unit_test_count",
+      "passed": true,
+      "minimum": 10,
+      "observed": 10
+    },
+    {
+      "name": "layout_self_test",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "innovation_ablation",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "ablation_metrics",
+      "passed": true
+    },
+    {
+      "name": "generate_synthetic_pdf",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "parse_pdf",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "validate_bundle",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "assemble_result",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "dynamic_contract",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "end_to_end_content",
+      "passed": true
+    },
+    {
+      "name": "existing_output_rejected",
+      "passed": true,
+      "returncode": 2
+    },
+    {
+      "name": "package_limits",
+      "passed": true
+    }
+  ]
+}

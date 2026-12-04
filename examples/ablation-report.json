@@ -1,0 +1,34 @@
+{
+  "scope": "Synthetic development ablation; not a base-Agent or official benchmark.",
+  "baseline": "Merge every explicitly continued table and emit no regional OCR diagnostic.",
+  "correct_continuation": {
+    "baseline_merged_table_count": 1,
+    "current_table_count": 1,
+    "current_unresolved_diagnostics": 0,
+    "current_page_span": [
+      1,
+      2
+    ]
+  },
+  "mismatched_continuation": {
+    "baseline_merged_table_count": 1,
+    "current_table_count": 2,
+    "current_unresolved_diagnostics": 1,
+    "current_page_span": null
+  },
+  "partial_scan": {
+    "baseline_findings": 0,
+    "current_findings": 1
+  },
+  "ordinary_small_figure": {
+    "baseline_findings": 0,
+    "current_findings": 0
+  },
+  "metrics": {
+    "baseline_errors_detected": 0,
+    "current_errors_detected": 2,
+    "current_correct_cases_accepted": 2
+  },
+  "innovation_evidence": "Column-count/page constraints prevent unsafe continuation merges; regional review flags partial scans without forcing OCR on ordinary figures.",
+  "limits": "Borderless table reconstruction and OCR itself are not solved by these diagnostics."
+}
