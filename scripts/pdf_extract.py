@@ -159,7 +159,7 @@ def script_neighbors(rows):
     return destinations, translations
 
 
-def text_lines(words):
+def text_lines(words, gutter=None):
     lines = []
     rows = cluster_objects(words, "top", tolerance=3)
     destinations, translations = script_neighbors(rows)
@@ -172,8 +172,11 @@ def text_lines(words):
         segments = [[]]
         for word in row:
             segment = segments[-1]
-            if segment and word["x0"] - segment[-1]["x1"] >= 42:
-                segments.append([])
+            if segment:
+                right_edge = segment[-1]["x1"]
+                if (word["x0"] - right_edge >= 42 or
+                        (gutter and right_edge <= gutter[0] + 1 and word["x0"] >= gutter[1] - 1)):
+                    segments.append([])
             segments[-1].append(word)
         for segment in segments:
             if not segment:
@@ -220,10 +223,12 @@ def visible_page_label(lines, page, page_count):
     return candidates[0] if len(candidates) == 1 else (None, None)
 
 
-def reading_order(lines, tables, page):
-    middle = (page.bbox[0] + page.bbox[2]) / 2
-    left = [line for line in lines if line.bbox[2] < middle - 4]
-    right = [line for line in lines if line.bbox[0] > middle + 4]
+def reading_order(lines, tables, page, middle=None):
+    padding = 4 if middle is None else 0
+    if middle is None:
+        middle = (page.bbox[0] + page.bbox[2]) / 2
+    left = [line for line in lines if line.bbox[2] < middle - padding]
+    right = [line for line in lines if line.bbox[0] > middle + padding]
     aligned_rows = sum(any(abs(line.bbox[1] - other.bbox[1]) < 17 for other in left) for line in right)
     units = sorted([*lines, *tables], key=lambda item: (item.bbox[1], item.bbox[0]))
     if len(left) < 2 or aligned_rows < 2:
@@ -232,9 +237,9 @@ def reading_order(lines, tables, page):
     # A block crossing the gutter divides the page into separate column bands.
     result, left_band, right_band = [], [], []
     for unit in units:
-        if unit.bbox[2] < middle - 4:
+        if unit.bbox[2] < middle - padding:
             left_band.append(unit)
-        elif unit.bbox[0] > middle + 4:
+        elif unit.bbox[0] > middle + padding:
             right_band.append(unit)
         else:
             result.extend(left_band + right_band + [unit])
@@ -243,20 +248,40 @@ def reading_order(lines, tables, page):
     return result + left_band + right_band
 
 
-def ordered_units(words_nt, lines, tables, page, main_ratio=0.55):
-    """阅读顺序混合策略（竞赛补丁）。
+def central_gutter(gutters, page):
+    if len(gutters) != 1:
+        return None
+    left, right = gutters[0]
+    return (left, right) if abs((left + right) / 2 - page.width / 2) <= page.width * 0.12 else None
 
-    默认沿用 v0.1.1 的固定中线 reading_order（对对称双栏与通栏块处理稳健）。
-    仅当词级墨水延伸投影检出栏沟、且布局为非对称（某列明显窄于主栏，
-    如 PLOS 侧栏页）时，才在词级先分列、各列独立建行、主栏在前边栏后置——
-    修复 v0.1.1 在窄栏沟侧栏页把两侧文字合并成一行的已知失败。
-    """
+
+def order_after_wide_caption(words, lines, tables, page):
+    """A full-width figure can hide the gutter in the body below it."""
+    captions = [line for line in lines if line.bbox[2] - line.bbox[0] >= .55 * page.width
+                and re.match(r"^(?:fig(?:ure)?\.?\s*|图\s*)[Ss]?\d+[A-Za-z]?[.．:：)]", line.text, re.I)]
+    for caption in reversed(captions):
+        boundary = caption.bbox[3]
+        below = [word for word in words if word["top"] > boundary]
+        gap = central_gutter(L.detect_gutters_from_words(below, page.width), page)
+        if not gap:
+            continue
+        left, right = gap
+        upper = [line for line in lines if line.bbox[1] <= boundary]
+        upper_tables = [table for table in tables if table.bbox[1] <= boundary]
+        lower_tables = [table for table in tables if table.bbox[1] > boundary]
+        return (reading_order(upper, upper_tables, page) +
+                reading_order(text_lines(below, gap), lower_tables, page, (left + right) / 2))
+    return reading_order(lines, tables, page)
+
+
+def ordered_units(words_nt, lines, tables, page, main_ratio=0.55):
+    """按整页或通栏图题下方的词级栏沟重建阅读顺序。"""
     if L is None or not words_nt:
         return reading_order(lines, tables, page)
 
     gutters = L.detect_gutters_from_words(words_nt, page.width)
     if not gutters:
-        return reading_order(lines, tables, page)
+        return order_after_wide_caption(words_nt, lines, tables, page)
 
     xs0 = min(w["x0"] for w in words_nt)
     xs1 = max(w["x1"] for w in words_nt)
@@ -266,7 +291,10 @@ def ordered_units(words_nt, lines, tables, page, main_ratio=0.55):
     main = max(range(len(widths)), key=lambda i: widths[i])
     asymmetric = any(w < main_ratio * widths[main] for i, w in enumerate(widths) if i != main)
     if not asymmetric:
-        return reading_order(lines, tables, page)
+        gap = central_gutter(gutters, page)
+        if gap:
+            return reading_order(text_lines(words_nt, gap), tables, page, sum(gap) / 2)
+        return order_after_wide_caption(words_nt, lines, tables, page)
 
     # Title/byline bands may span a gutter that applies only to the affiliation
     # columns below. Preserve those full-width lines before column assignment;

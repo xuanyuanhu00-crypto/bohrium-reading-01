@@ -15,6 +15,24 @@ except ImportError:
 
 @unittest.skipIf(canvas is None, "reportlab is needed to generate the PDF fixture")
 class CaptionedTableTests(unittest.TestCase):
+    def test_two_close_columns_below_a_full_width_figure_are_kept_separate(self):
+        fixture = BytesIO()
+        page = canvas.Canvas(fixture)
+        page.setFont("Helvetica", 10)
+        for y in range(752, 614, -14):
+            page.drawString(60, y, "Diagram annotation words across the whole width and inside the central gap for layout testing.")
+        page.drawString(60, 602, "Figure 1. A wide diagram spans the text columns and must remain separate from the following body.")
+        for i, y in enumerate(range(570, 434, -16)):
+            page.drawString(58, y, f"Left paragraph {i} describes the observed sample results.")
+            page.drawString(316, y, f"Right paragraph {i} describes the comparison protocol.")
+        page.save()
+        result = extract_pdf(fixture.getvalue(), "fixture", "test")
+        entries = [row["excerpt"]["text"] for row in result.evidence if "excerpt" in row]
+        left = [i for i, text in enumerate(entries) if "Left paragraph" in text]
+        right = [i for i, text in enumerate(entries) if "Right paragraph" in text]
+        self.assertTrue(left and right)
+        self.assertLess(max(left), min(right))
+
     def test_merged_header_scopes_repeated_leaf_and_preserves_footnote_mark(self):
         fixture = BytesIO()
         page = canvas.Canvas(fixture)
