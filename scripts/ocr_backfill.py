@@ -52,12 +52,13 @@ def find_tools():
 def render_page(pdf_path, page_index, workdir, pdftoppm, dpi=300):
     """渲染物理页为 PNG，返回 PNG 路径。"""
     prefix = str(Path(workdir) / f"page-{page_index}")
+    image = Path(prefix + ".png")
     cmd = [pdftoppm, "-r", str(dpi), "-f", str(page_index), "-l", str(page_index),
            "-singlefile", "-png", str(pdf_path), prefix]
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     if proc.returncode != 0:
         raise RuntimeError(f"pdftoppm failed on page {page_index}: {proc.stderr.strip()}")
-    return Path(prefix + ".png")
+    return image
 
 
 def run_ocr(image_path, lang, tesseract):
@@ -67,7 +68,7 @@ def run_ocr(image_path, lang, tesseract):
     该函数在测试中以 monkeypatch 替换为确定性桩。
     """
     cmd = [tesseract, str(image_path), "stdout", "-l", lang, "--psm", "3", "tsv"]
-    proc = subprocess.run(cmd, capture_output=True, text=True)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
     if proc.returncode != 0:
         raise RuntimeError(f"tesseract failed: {proc.stderr.strip()}")
     lines, low = {}, []
@@ -144,7 +145,7 @@ def backfill(bundle, pdf_path, lang="eng", ocr_lang_native_check=True):
 
     stats = {"full_pages": len(full_pages), "regions": len(regions),
              "added_evidence": 0, "added_blocks": 0, "dedup_skipped": 0,
-             "low_confidence_flags": 0}
+             "low_confidence_flags": 0, "ocr_failed_regions": 0}
     if not full_pages and not regions:
         return [], stats
 
@@ -160,9 +161,28 @@ def backfill(bundle, pdf_path, lang="eng", ocr_lang_native_check=True):
 
     added = []
     with tempfile.TemporaryDirectory(prefix="ocr-backfill-") as workdir:
+        rendered_pages = {}
+
+        def recognize(page_index, bbox=None):
+            try:
+                if page_index not in rendered_pages:
+                    rendered_pages[page_index] = render_page(pdf_path, page_index, workdir, pdftoppm)
+                image = rendered_pages[page_index]
+                if bbox is not None:
+                    image = crop_region(image, bbox, Path(workdir) / "region.png")
+                return run_ocr(image, lang, tesseract)
+            except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+                stats["ocr_failed_regions"] += 1
+                locator = {"kind": "pdf_page", "page_index": page_index}
+                if bbox is not None:
+                    locator["bbox"] = bbox
+                bundle["issues"].append({"code": "OCR_BACKFILL_FAILED", "severity": "warning",
+                                         "message": f"该页或区域的 OCR 工具调用失败（{type(error).__name__}）。",
+                                         "document_id": document_id, "locator": locator})
+                return "", []  # Keep the original page/region diagnostic and continue.
+
         for page_index in sorted(set(full_pages)):
-            png = render_page(pdf_path, page_index, workdir, pdftoppm)
-            text, low = run_ocr(png, lang, tesseract)
+            text, low = recognize(page_index)
             if not text:
                 continue  # OCR 无产出，原诊断保留
             eid = f"ev-{run['run_id']}-ocr-{len(evidence) + len(added) + 1}"
@@ -189,10 +209,7 @@ def backfill(bundle, pdf_path, lang="eng", ocr_lang_native_check=True):
                     issue["evidence_id"] = eid
 
         for page_index, bbox in regions:
-            png = render_page(pdf_path, page_index, workdir, pdftoppm)
-            cropped = str(Path(workdir) / f"region-{page_index}.png")
-            crop_region(png, bbox, cropped)
-            text, low = run_ocr(cropped, lang, tesseract)
+            text, low = recognize(page_index, bbox)
             if not text:
                 continue
             q = norm(text)
