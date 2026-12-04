@@ -19,6 +19,9 @@ description: >
 
 1. **读案例**：解析 `case.json`，取 `case_id`、问题、`output_contract` 字段名与
    类型、材料清单。字段名以案例声明为准，不写死。
+   按字段列出需要回查的材料和定位线索。题目指定表、图、公式或页段时先完成这些结果，
+   从核对过的证据写出首版 `result.json`，再补其余范围。无框线数值表可由题注和对齐行恢复，
+   交付时逐项核对表头、单位和被问到的单元格。
 2. **确定性解析**（不耗模型请求）：
    `python3 /skills/weekly-skill/scripts/parse_pdf.py PDF路径 --out-dir /app/work/<名字>`
    每份 PDF 产出一个目录，含 `paper.json`（结构化解析：元数据、按阅读顺序排列的
@@ -30,15 +33,30 @@ description: >
    `TABLE_CONTINUATION_UNRESOLVED`，不得猜测拼接。
    若 `issues` 含 `OCR_REQUIRED` / `OCR_REGION_REVIEW_REQUIRED`，先按下方
    「异常处理」用 `ocr_backfill.py` 补提扫描页与图片区域，再继续装配。
-3. **装配契约输出**：
+3. **按行列核对表格答案**：题目询问具体单元格时，先用
+   `python3 /skills/weekly-skill/scripts/query_table.py --bundle /app/work/<名字>/paper.json --list`
+   确定表号、行名和含单位的完整列名，再用同一脚本传 `--table-number 1 --row "行名" --column "列名 (单位)"`。
+   用 `--page` 指定目标物理页，需要时用 `--header-row` 和 `--row-key-column` 指定已回看的表头行和行名列。
+   多层表头先加 `--list --header-row 2` 查看列路径。重复列名可用 `--header-row 2 --parent-header "1=组名"` 限定，
+   上层表头须在同一原页的对应列上方。查询为 `found` 时，保留行名、各层列名和值的 `sources` 引用，
+   按案例字段类型填值。单元格原文含脚注标记时，回看并引用表注后再作数值转换。
+   `ambiguous`、`empty_cell`、`missing` 或 `needs_review` 时回看原页，结合表头、脚注和行列位置判断；
+   仍无法确认的字段说明原因。空格本身不能证明论文其他位置没有报告该值。
+4. **装配契约输出**：
    `python3 /skills/weekly-skill/scripts/map_result.py --bundle /app/work/<名字>/paper.json --case /input/case.json --output /app/output/result.json`
    装配时重新校验 `paper.json` 的 Schema 与证据引用；校验失败时先修正解析包，再重新装配。
    生成含 `status/status_reason/sources/uncertainty/not_reported/change_records`
    的骨架。将需进一步抽取或回答的业务字段存为 JSON 对象，使用 `--fields /app/work/case-fields.json` 重新装配。
+   表格直接值优先用 `--table-fields /app/work/table-fields.json --source-pdf <原PDF>`。装配器按表号和各级表头重查，并回原页验证数值与行名同排、与表头同列。跨页表保留两页定位。回查失败将该字段列入不确定性，勿改用手填值绕过。
+   例如 `{"最高密度":{"table_number":"1","row":"W (wall)","column":"Highest Initial Volumetric Density (kg/m3)","page":5}}`。
+   字段名采用案例契约；可传 `header_row`、`row_key_column` 和 `parent_headers`（如 `{"1":"Wet"}`）。
+   装配器直接回填找到的值，并把足以回查该字段的单元格和表头写入 `sources`；没有唯一证据或类型不符时留待复核。
+   含脚注、复合单位或需要换算的值先回查原文，再按任务要求提供手工核对的字段。
+   逐个传入 `--source-evidence <block_id>` 将已核对的单元格及其行列证据写入最终 `sources`。
    能用 Python 从 paper.json 精确抽取、过滤、换算的，写 Python 做；
    只有需要语义判断的（如判断某句是否支持某结论）才用模型，并控制请求预算
    （每案例 ≤64 次）。证据不足的字段填契约缺失值并记入 `not_reported`，禁止编造。
-4. **自检**：运行 `python3 /skills/weekly-skill/scripts/case_contract.py /input/case.json /app/output/result.json`，检查字段、类型、状态和 `case_id`。另运行 `python3 /skills/weekly-skill/scripts/validate_paper.py /app/work/<名字>/paper.json`，核对跨页表格的连续页码、单元格证据和坐标。用 `sources` 回查证据，抽样回看原页确认坐标与原文；跨栏、跨页表格及每个 OCR 区域诊断必须回看原页。`other` 可能是用于回查的页脚或页码，不纳入章节正文。
+5. **自检**：运行 `python3 /skills/weekly-skill/scripts/case_contract.py /input/case.json /app/output/result.json`，检查字段、类型、状态和 `case_id`。另运行 `python3 /skills/weekly-skill/scripts/validate_paper.py /app/work/<名字>/paper.json`，核对跨页表格的连续页码、单元格证据和坐标。用 `sources` 回查证据，抽样回看原页确认坐标与原文；跨栏、跨页表格及每个 OCR 区域诊断必须回看原页。`other` 可能是用于回查的页脚或页码，不纳入章节正文。
 
 ## 证据规则
 

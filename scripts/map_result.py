@@ -15,12 +15,17 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 import datetime
+from hashlib import sha256
+from io import BytesIO
 import json
+import math
 from pathlib import Path
+import re
 
-from case_contract import complete, load
-from validate_paper import validate_bundle
+from case_contract import CORE, complete, fields, load, matches
+from query_table import audit_sources, lookup
 from validate_paper import validate_bundle
 
 WARNING_UNCERTAIN = {
@@ -154,6 +159,86 @@ def map_bundle(bundle: dict, case_id: str) -> dict:
     }
 
 
+def add_selected_sources(result, evidence_ids):
+    evidence = {entry["evidence_id"]: entry for entry in result["evidence"]}
+    existing = {source["block_id"] for source in result["sources"]}
+    for evidence_id in evidence_ids:
+        entry = evidence.get(evidence_id)
+        if entry is None:
+            raise ValueError(f"Unknown requested evidence ID: {evidence_id}")
+        locator = entry["locator"]
+        excerpt = entry.get("excerpt", {}).get("text", "")
+        if "bbox" not in locator or not excerpt.strip():
+            raise ValueError(f"Requested evidence requires a bounding box and quote: {evidence_id}")
+        if evidence_id not in existing:
+            result["sources"].append({"page": locator["page_index"], "bbox": locator["bbox"],
+                                      "quote": excerpt, "block_id": evidence_id, "note": "selected evidence"})
+            existing.add(evidence_id)
+
+
+def table_selector(raw):
+    if not isinstance(raw, dict) or set(raw) - {
+        "row", "column", "table_number", "page", "header_row", "row_key_column", "parent_headers"
+    }:
+        raise ValueError("Expected a table selector with recognized keys")
+    options = {**raw}
+    for name in ("row", "column", "table_number"):
+        if name in options or name in {"row", "column"}:
+            if not isinstance(options.get(name), str) or not options[name].strip():
+                raise ValueError(f"{name} must be a nonempty string")
+    for name in ("page", "header_row", "row_key_column"):
+        if name in options and (type(options[name]) is not int or options[name] < 1):
+            raise ValueError(f"{name} must be a positive integer")
+    levels = options.get("parent_headers", {})
+    if not isinstance(levels, dict) or any(not re.fullmatch(r"[1-9][0-9]*", level)
+                                          or int(level) >= options.get("header_row", 1)
+                                          or not isinstance(text, str) or not text.strip()
+                                          for level, text in levels.items()):
+        raise ValueError("parent_headers must map rows above header_row to nonempty labels")
+    options["parent_headers"] = {int(level): text for level, text in levels.items()}
+    return options
+
+
+def cell_value(text, spec):
+    if matches(text, spec):
+        return text
+    cleaned = text.strip().replace("−", "-")
+    if re.fullmatch(r"[+-]?[0-9]+", cleaned):
+        typed = int(cleaned)
+    elif re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", cleaned):
+        typed = float(cleaned)
+        if not math.isfinite(typed):
+            return None
+    else:
+        return None
+    return typed if matches(typed, spec) else None
+
+
+def apply_table_fields(bundle, case, result, supplied, selectors, pdf=None):
+    if not isinstance(selectors, dict) or not isinstance(supplied, dict):
+        raise ValueError("Expected JSON objects for case fields and table selectors")
+    declared = fields(case)
+    for field, raw in selectors.items():
+        if field not in declared or field in CORE or field in result or field in supplied:
+            raise ValueError(f"Table field must be a declared answer without a manual value: {field}")
+        outcome = lookup(bundle, **table_selector(raw))
+        status = outcome["status"]
+        value = cell_value(outcome["value"], declared[field]) if status == "found" else None
+        if value is None:
+            if status == "found":
+                status = "value_does_not_match_contract"
+            result["uncertainty"].append({"fields": [field], "reason": f"表格查询 {status}"})
+            continue
+        if pdf is not None and (issue := audit_sources(pdf.pages, outcome["sources"])):
+            result["uncertainty"].append({"fields": [field], "reason": issue})
+            continue
+        supplied[field] = value
+        result["sources"].extend({**source, "field": field} for source in outcome["sources"])
+        result["change_records"].append({"field": field, "from": None, "to": value,
+                                         "reason": ("按表号、行名和列名取值，并回查原始 PDF"
+                                                    if pdf is not None else "按当前解析包中的表号、行名和列名取值")})
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--bundle", required=True, type=Path)
@@ -161,22 +246,42 @@ def main(argv=None):
     case_args.add_argument("--case-id")
     case_args.add_argument("--case", type=Path)
     ap.add_argument("--fields", type=Path, help="JSON object with evidence-backed case values")
+    ap.add_argument("--table-fields", type=Path, help="JSON object mapping case fields to table queries")
+    ap.add_argument("--source-pdf", type=Path, help="re-read evidence boxes against the original PDF for table queries")
+    ap.add_argument("--source-evidence", action="append", default=[], metavar="ID",
+                    help="include an existing evidence quote and its PDF location; repeat for multiple IDs")
     ap.add_argument("--output", required=True, type=Path)
     args = ap.parse_args(argv)
 
-    if args.fields and not args.case:
-        ap.error("--fields requires --case")
-    inputs = [path for path in (args.bundle, args.case, args.fields) if path is not None]
+    if (args.fields or args.table_fields) and not args.case:
+        ap.error("--fields and --table-fields require --case")
+    if args.source_pdf and not args.table_fields:
+        ap.error("--source-pdf requires --table-fields")
+    inputs = [path for path in (args.bundle, args.case, args.fields, args.table_fields, args.source_pdf)
+              if path is not None]
     output_key = str(args.output.resolve()).casefold()
     if any(str(path.resolve()).casefold() == output_key for path in inputs):
         ap.error("--output must differ from every input file")
     try:
         bundle = load(args.bundle)
-        validate_bundle(bundle)
         case = load(args.case) if args.case else None
         result = map_bundle(bundle, case["case_id"] if case is not None else args.case_id)
+        if args.source_evidence:
+            add_selected_sources(result, args.source_evidence)
         if case is not None:
-            result = complete(case, result, load(args.fields) if args.fields else None)
+            supplied = load(args.fields) if args.fields else {}
+            if args.table_fields:
+                opened = nullcontext()
+                if args.source_pdf:
+                    import pdfplumber
+
+                    data = args.source_pdf.read_bytes()
+                    if [document["file"]["sha256"] for document in bundle["documents"]] != [sha256(data).hexdigest()]:
+                        raise ValueError("--source-pdf must match the single document in the parsed bundle")
+                    opened = pdfplumber.open(BytesIO(data))
+                with opened as pdf:
+                    apply_table_fields(bundle, case, result, supplied, load(args.table_fields), pdf)
+            result = complete(case, result, supplied)
     except (OSError, ValueError, TypeError, KeyError) as error:
         ap.exit(1, f"Could not map paper bundle: {error}\n")
     args.output.parent.mkdir(parents=True, exist_ok=True)
