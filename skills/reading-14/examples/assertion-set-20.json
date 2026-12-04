@@ -1,0 +1,1109 @@
+{
+  "run_status": "success",
+  "status_reason": "Synthetic interface fixture only; no scientific claim is made.",
+  "assertions": [
+    {
+      "id": "NP-synthetic20-A001",
+      "statement": "Sample A reached 42.6 MPa at 28 d.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "Sample A",
+        "type": "material"
+      },
+      "relation": "measured_as",
+      "object": {
+        "text": "compressive strength",
+        "value": 42.6,
+        "unit": "MPa"
+      },
+      "qualifiers": {
+        "conditions": "28 d"
+      },
+      "strength": {
+        "level": "established",
+        "source_wording": "reached"
+      },
+      "evidence": [
+        {
+          "quote": "Sample A reached 42.6 MPa at 28 d.",
+          "page": 1,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 0,
+            "end": 34
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A002",
+      "statement": "Sample B reached 45.0 MPa at 28 d.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "Sample B",
+        "type": "material"
+      },
+      "relation": "measured_as",
+      "object": {
+        "text": "compressive strength",
+        "value": 45.0,
+        "unit": "MPa"
+      },
+      "qualifiers": {
+        "conditions": "28 d"
+      },
+      "strength": {
+        "level": "established",
+        "source_wording": "reached"
+      },
+      "evidence": [
+        {
+          "quote": "Sample B reached 45.0 MPa at 28 d.",
+          "page": 1,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 35,
+            "end": 69
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A003",
+      "statement": "The device operated at 2.0 V.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "device",
+        "type": "device"
+      },
+      "relation": "measured_as",
+      "object": {
+        "text": "operating voltage",
+        "value": 2.0,
+        "unit": "V"
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "established",
+        "source_wording": "operated"
+      },
+      "evidence": [
+        {
+          "quote": "The device operated at 2.0 V.",
+          "page": 1,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 70,
+            "end": 99
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A004",
+      "statement": "The device current was 5 mA.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "device",
+        "type": "device"
+      },
+      "relation": "measured_as",
+      "object": {
+        "text": "current",
+        "value": 5,
+        "unit": "mA"
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "established",
+        "source_wording": "was"
+      },
+      "evidence": [
+        {
+          "quote": "The device current was 5 mA.",
+          "page": 1,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 100,
+            "end": 128
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A005",
+      "statement": "The reaction temperature was 25 °C.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "reaction temperature",
+        "type": "metric"
+      },
+      "relation": "measured_as",
+      "object": {
+        "text": "temperature",
+        "value": 25,
+        "unit": "°C"
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "established",
+        "source_wording": "was"
+      },
+      "evidence": [
+        {
+          "quote": "The reaction temperature was 25 °C.",
+          "page": 1,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 129,
+            "end": 164
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A006",
+      "statement": "The reaction lasted 24 h.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "reaction",
+        "type": "concept"
+      },
+      "relation": "other",
+      "object": {
+        "text": "duration",
+        "value": 24,
+        "unit": "h"
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "established",
+        "source_wording": "lasted"
+      },
+      "evidence": [
+        {
+          "quote": "The reaction lasted 24 h.",
+          "page": 1,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 165,
+            "end": 190
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A007",
+      "statement": "Method A outperforms Method B under identical conditions.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "Method A",
+        "type": "method"
+      },
+      "relation": "outperforms",
+      "object": {
+        "text": "Method B",
+        "value": null,
+        "unit": null
+      },
+      "qualifiers": {
+        "conditions": "identical conditions"
+      },
+      "strength": {
+        "level": "established",
+        "source_wording": "outperforms"
+      },
+      "evidence": [
+        {
+          "quote": "Method A outperforms Method B under identical conditions.",
+          "page": 1,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 191,
+            "end": 248
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A008",
+      "statement": "Coating C inhibits dendrite growth.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "Coating C",
+        "type": "material"
+      },
+      "relation": "inhibits",
+      "object": {
+        "text": "dendrite growth",
+        "value": null,
+        "unit": null
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "established",
+        "source_wording": "inhibits"
+      },
+      "evidence": [
+        {
+          "quote": "Coating C inhibits dendrite growth.",
+          "page": 1,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 249,
+            "end": 284
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A009",
+      "statement": "Additive D enables fast ion transport.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "Additive D",
+        "type": "material"
+      },
+      "relation": "enables",
+      "object": {
+        "text": "fast ion transport",
+        "value": null,
+        "unit": null
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "established",
+        "source_wording": "enables"
+      },
+      "evidence": [
+        {
+          "quote": "Additive D enables fast ion transport.",
+          "page": 1,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 285,
+            "end": 323
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A010",
+      "statement": "Synthesis E requires an inert atmosphere.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "Synthesis E",
+        "type": "method"
+      },
+      "relation": "requires",
+      "object": {
+        "text": "an inert atmosphere",
+        "value": null,
+        "unit": null
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "established",
+        "source_wording": "requires"
+      },
+      "evidence": [
+        {
+          "quote": "Synthesis E requires an inert atmosphere.",
+          "page": 1,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 324,
+            "end": 365
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A011",
+      "statement": "Defect density correlates with catalytic activity.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "defect density",
+        "type": "metric"
+      },
+      "relation": "correlates_with",
+      "object": {
+        "text": "catalytic activity",
+        "value": null,
+        "unit": null
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "established",
+        "source_wording": "correlates"
+      },
+      "evidence": [
+        {
+          "quote": "Defect density correlates with catalytic activity.",
+          "page": 2,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 0,
+            "end": 50
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A012",
+      "statement": "MXene F is a two-dimensional material.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "MXene F",
+        "type": "material"
+      },
+      "relation": "is_a",
+      "object": {
+        "text": "two-dimensional material",
+        "value": null,
+        "unit": null
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "established",
+        "source_wording": "is"
+      },
+      "evidence": [
+        {
+          "quote": "MXene F is a two-dimensional material.",
+          "page": 2,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 51,
+            "end": 89
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A013",
+      "statement": "The carbon layer is part of composite G.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "carbon layer",
+        "type": "material"
+      },
+      "relation": "part_of",
+      "object": {
+        "text": "composite G",
+        "value": null,
+        "unit": null
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "established",
+        "source_wording": "is part of"
+      },
+      "evidence": [
+        {
+          "quote": "The carbon layer is part of composite G.",
+          "page": 2,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 90,
+            "end": 130
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A014",
+      "statement": "Catalyst H exhibits high conductivity.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "Catalyst H",
+        "type": "material"
+      },
+      "relation": "has_property",
+      "object": {
+        "text": "high conductivity",
+        "value": null,
+        "unit": null
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "established",
+        "source_wording": "exhibits"
+      },
+      "evidence": [
+        {
+          "quote": "Catalyst H exhibits high conductivity.",
+          "page": 2,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 131,
+            "end": 169
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A015",
+      "statement": "Doped sample I has higher activity than pristine sample I.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "doped sample I",
+        "type": "material"
+      },
+      "relation": "improves_over",
+      "object": {
+        "text": "pristine sample I",
+        "value": null,
+        "unit": null
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "established",
+        "source_wording": "higher"
+      },
+      "evidence": [
+        {
+          "quote": "Doped sample I has higher activity than pristine sample I.",
+          "page": 2,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 170,
+            "end": 228
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A016",
+      "statement": "Oxygen vacancies lead to band narrowing in material J.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "oxygen vacancies",
+        "type": "concept"
+      },
+      "relation": "causes",
+      "object": {
+        "text": "band narrowing in material J",
+        "value": null,
+        "unit": null
+      },
+      "qualifiers": {
+        "population_or_scope": "material J"
+      },
+      "strength": {
+        "level": "established",
+        "source_wording": "lead to"
+      },
+      "evidence": [
+        {
+          "quote": "Oxygen vacancies lead to band narrowing in material J.",
+          "page": 2,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 229,
+            "end": 283
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A017",
+      "statement": "At 28 d, the test mortar reached 87% of the control strength.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "test mortar",
+        "type": "material"
+      },
+      "relation": "measured_as",
+      "object": {
+        "text": "relative strength",
+        "value": 87,
+        "unit": "%"
+      },
+      "qualifiers": {
+        "conditions": "28 d"
+      },
+      "strength": {
+        "level": "established",
+        "source_wording": "are"
+      },
+      "evidence": [
+        {
+          "quote": "The relative strengths at 28 d and 90 d are 87% and 91%, respectively.",
+          "page": 2,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 284,
+            "end": 354
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A018",
+      "statement": "At 28 d, CS3 had a compressive strength of 42.6 MPa.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "CS3",
+        "type": "material"
+      },
+      "relation": "measured_as",
+      "object": {
+        "text": "compressive strength",
+        "value": 42.6,
+        "unit": "MPa"
+      },
+      "qualifiers": {
+        "conditions": "28 d"
+      },
+      "strength": {
+        "level": "established",
+        "source_wording": ""
+      },
+      "evidence": [
+        {
+          "quote": "| Mix | 7 d (MPa) | 28 d (MPa) |\n| CS3 | 26.7 | 42.6 |",
+          "page": 2,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 355,
+            "end": 409
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A019",
+      "statement": "The results suggest that coating K may reduce polarization.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "coating K",
+        "type": "material"
+      },
+      "relation": "inhibits",
+      "object": {
+        "text": "polarization",
+        "value": null,
+        "unit": null
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "suggestive",
+        "source_wording": "suggest"
+      },
+      "evidence": [
+        {
+          "quote": "The results suggest that coating K may reduce polarization.",
+          "page": 2,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 410,
+            "end": 469
+          },
+          "support": "direct"
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "high",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    },
+    {
+      "id": "NP-synthetic20-A020",
+      "statement": "Pozzolanic reaction may contribute to strength development.",
+      "statement_lang": "en",
+      "subject": {
+        "text": "pozzolanic reaction",
+        "type": "concept"
+      },
+      "relation": "causes",
+      "object": {
+        "text": "strength development",
+        "value": null,
+        "unit": null
+      },
+      "qualifiers": {},
+      "strength": {
+        "level": "speculative",
+        "source_wording": ""
+      },
+      "evidence": [
+        {
+          "quote": "Pozzolanic reaction and strength development increased together.",
+          "page": 2,
+          "section": "Synthetic examples",
+          "locator": {
+            "start": 470,
+            "end": 534
+          },
+          "support": "indirect",
+          "note": "Inference from co-occurrence only; the synthetic source does not directly state causation."
+        }
+      ],
+      "provenance": {
+        "paper_title": "Synthetic assertion fixtures (not scientific data)",
+        "authors": [
+          "Skill fixture generator"
+        ],
+        "year": null,
+        "journal": null,
+        "doi": null,
+        "version": "unknown",
+        "source_file": "assertion-pages.json",
+        "extraction": {
+          "extractor": "synthetic_fixture",
+          "n_pages": 2
+        }
+      },
+      "confidence": {
+        "level": "low",
+        "basis": "Synthetic interface fixture; not evidence about the physical world."
+      },
+      "flags": [
+        "synthetic_fixture"
+      ]
+    }
+  ],
+  "uncertainty": [],
+  "not_reported": [],
+  "change_records": [
+    {
+      "field": "fixture",
+      "from": "embedded synthetic rows",
+      "to": "20 assertions",
+      "reason": "Reproducible example generation"
+    }
+  ]
+}

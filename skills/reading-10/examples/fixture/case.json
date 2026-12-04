@@ -1,0 +1,7 @@
+{
+  "case_id": "demo",
+  "output_contract": {
+    "sections": "array",
+    "claims": "array"
+  }
+}

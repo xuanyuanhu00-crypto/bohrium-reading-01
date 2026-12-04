@@ -1,0 +1,88 @@
+{
+  "schema_version": "0.1.0",
+  "bundle_id": "bundle-synthetic-note-demo",
+  "run": {
+    "run_id": "run-synthetic-note-demo",
+    "skill": "structured-note-taking",
+    "skill_version": "0.2.0",
+    "started_at": "2026-12-02T00:00:00+00:00",
+    "finished_at": "2026-12-02T00:00:01+00:00",
+    "scope": "Synthetic two-line interface example; not a scientific result.",
+    "status": "succeeded",
+    "parent_bundle_ids": []
+  },
+  "documents": [
+    {
+      "document_id": "doc-1",
+      "kind": "literature",
+      "metadata": {"title": "Synthetic note example"},
+      "file": {
+        "media_type": "text/plain",
+        "sha256": "fb2bdab31f2bb968c25a0b5e93b49d337c749be2e68f4a373fa40aa1b9fe191f",
+        "path": "source.txt"
+      },
+      "blocks": [
+        {"role": "heading", "evidence_ids": [], "block_id": "block-1"},
+        {"role": "paragraph", "evidence_ids": ["ev-obs"], "block_id": "block-2"}
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev-obs",
+      "document_id": "doc-1",
+      "created_by_run_id": "run-synthetic-note-demo",
+      "locator": {"kind": "markdown_line", "line_start": 2, "line_end": 2},
+      "excerpt": {
+        "text": "At 25 °C the measured voltage was 2.0 V.",
+        "method": "native_text",
+        "language": "en"
+      }
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "C1",
+      "created_by_run_id": "run-synthetic-note-demo",
+      "statement": "At 25 °C, the measured voltage was 2.0 V.",
+      "kind": "author_reported",
+      "epistemic_kind": "direct_observation",
+      "evidence_links": [{"evidence_id": "ev-obs", "relation": "support"}],
+      "review_status": "unreviewed",
+      "context": {"condition": "25 °C"}
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "artifact-json",
+      "created_by_run_id": "run-synthetic-note-demo",
+      "media_type": "application/json",
+      "path": "paper-note.json",
+      "evidence_ids": ["ev-obs"],
+      "claim_ids": ["C1"]
+    },
+    {
+      "artifact_id": "artifact-md",
+      "created_by_run_id": "run-synthetic-note-demo",
+      "media_type": "text/markdown",
+      "path": "paper-note.md",
+      "evidence_ids": ["ev-obs"],
+      "claim_ids": ["C1"]
+    }
+  ],
+  "issues": [],
+  "not_reported": [
+    {
+      "topic": "Sample size and measurement instrument",
+      "search_scope": "Checked the complete two-line synthetic source.",
+      "document_ids": ["doc-1"],
+      "evidence_ids": ["ev-obs"],
+      "note": "Not present in the supplied synthetic text."
+    }
+  ],
+  "note": {
+    "mode": "deep_reading",
+    "research_question": "Demonstrate a section-aligned, evidence-linked note.",
+    "sections": [{"title": "Results", "claim_ids": ["C1"]}]
+  }
+}

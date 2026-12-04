@@ -1,0 +1,839 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:personal-research-os:structured-note-taking:paper-note:0.1.0",
+  "title": "Scientific Reading Partner paper-note profile of Research OS 0.1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "bundle_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run": {
+      "$ref": "#/$defs/run"
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/document"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      },
+      "minItems": 2,
+      "maxItems": 3
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "not_reported": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/not_reported_item"
+      },
+      "uniqueItems": true
+    },
+    "note": {
+      "$ref": "#/$defs/note"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/limitation_item"
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "schema_version",
+    "bundle_id",
+    "run",
+    "documents",
+    "evidence",
+    "claims",
+    "artifacts",
+    "issues",
+    "note"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "locator": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "pdf_page",
+            "docx_block",
+            "markdown_line",
+            "structured_record"
+          ]
+        },
+        "page_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "page_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bbox": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "section_path": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "table_number": {
+          "type": "string",
+          "minLength": 1
+        },
+        "figure_number": {
+          "type": "string",
+          "minLength": 1
+        },
+        "block_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "line_start": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "line_end": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "json_pointer": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": true,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "pdf_page"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "page_index"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "docx_block"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "block_index"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "markdown_line"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "line_start",
+              "line_end"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "structured_record"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "json_pointer"
+            ]
+          }
+        }
+      ]
+    },
+    "run": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skill": {
+          "const": "structured-note-taking"
+        },
+        "skill_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "succeeded",
+            "partial",
+            "failed"
+          ]
+        },
+        "parent_bundle_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "name",
+              "version"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "run_id",
+        "skill",
+        "skill_version",
+        "started_at",
+        "scope",
+        "status",
+        "parent_bundle_ids"
+      ],
+      "additionalProperties": false
+    },
+    "doi": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "not_found",
+            "conflict"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^10\\.[0-9]+/\\S+$"
+        },
+        "observations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "type": "string",
+                "minLength": 1
+              },
+              "raw_value": {
+                "type": "string",
+                "minLength": 1
+              },
+              "locator": {
+                "$ref": "#/$defs/locator"
+              },
+              "checked_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "source",
+              "method"
+            ]
+          }
+        }
+      },
+      "required": [
+        "status",
+        "observations"
+      ],
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "verified",
+              "unverified"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "value"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "value"
+          ]
+        }
+      }
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paper_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "literature",
+            "dataset",
+            "lab_record",
+            "manuscript",
+            "other"
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "properties": {
+            "doi": {
+              "$ref": "#/$defs/doi"
+            }
+          }
+        },
+        "file": {
+          "type": "object",
+          "properties": {
+            "media_type": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "page_count": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "media_type",
+            "sha256"
+          ],
+          "additionalProperties": false
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "block_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "role",
+              "evidence_ids"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "derived_from_document_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "document_id",
+        "kind",
+        "metadata"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_by_run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "$ref": "#/$defs/locator"
+        },
+        "excerpt": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "method": {
+              "enum": [
+                "native_text",
+                "ocr",
+                "manual"
+              ]
+            },
+            "language": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "text",
+            "method"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "evidence_id",
+        "document_id",
+        "created_by_run_id",
+        "locator"
+      ],
+      "additionalProperties": false
+    },
+    "claim": {
+      "type": "object",
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_by_run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "author_reported",
+            "researcher_inference",
+            "proposed"
+          ]
+        },
+        "epistemic_kind": {
+          "enum": [
+            "direct_observation",
+            "author_interpretation",
+            "ai_inference",
+            "human_insight",
+            "unverified_hypothesis"
+          ]
+        },
+        "evidence_links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "evidence_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "relation": {
+                "enum": [
+                  "support",
+                  "qualify",
+                  "contradict",
+                  "context"
+                ]
+              }
+            },
+            "required": [
+              "evidence_id",
+              "relation"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        },
+        "review_status": {
+          "enum": [
+            "unreviewed",
+            "verified",
+            "rejected"
+          ]
+        },
+        "context": {
+          "type": "object"
+        },
+        "human_input": {
+          "type": "object",
+          "properties": {
+            "source_ref": {
+              "type": "string",
+              "minLength": 1
+            },
+            "confirmed": {
+              "const": true
+            }
+          },
+          "required": [
+            "source_ref",
+            "confirmed"
+          ],
+          "additionalProperties": false
+        },
+        "review_confirmation": {
+          "type": "object",
+          "properties": {
+            "source_ref": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "source_ref"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "claim_id",
+        "created_by_run_id",
+        "statement",
+        "kind",
+        "epistemic_kind",
+        "evidence_links",
+        "review_status"
+      ],
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_by_run_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "media_type": {
+          "enum": [
+            "text/markdown",
+            "application/json"
+          ]
+        },
+        "path": {
+          "enum": [
+            "paper-note.md",
+            "paper-note.json",
+            "personal-insights.md"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "artifact_id",
+        "created_by_run_id",
+        "media_type",
+        "path",
+        "evidence_ids",
+        "claim_ids"
+      ],
+      "additionalProperties": false
+    },
+    "issue": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "$ref": "#/$defs/locator"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "not_reported_item": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "minLength": 1
+        },
+        "search_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "document_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "topic",
+        "search_scope",
+        "document_ids"
+      ],
+      "additionalProperties": false
+    },
+    "note": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "screening",
+            "deep_reading",
+            "research_exploration"
+          ]
+        },
+        "research_question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "time_budget_minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "claim_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "title",
+              "claim_ids"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "mode",
+        "sections"
+      ],
+      "additionalProperties": false
+    },
+    "limitation_item": {
+      "type": "object",
+      "properties": {
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "document_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "statement",
+        "document_ids"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

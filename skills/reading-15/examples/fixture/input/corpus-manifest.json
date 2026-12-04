@@ -1,0 +1,21 @@
+{
+  "case_id": "synthetic-graph-demo",
+  "title": "Synthetic primary paper",
+  "authors": ["Fixture Author A"],
+  "sources": [
+    {
+      "role": "primary",
+      "file": "primary-material.json",
+      "title": "Synthetic primary paper",
+      "authors": ["Fixture Author A"],
+      "license": "CC0-1.0; synthetic fixture text"
+    },
+    {
+      "role": "secondary",
+      "file": "secondary-material.json",
+      "title": "Synthetic secondary paper",
+      "authors": ["Fixture Author B"],
+      "license": "CC0-1.0; synthetic fixture text"
+    }
+  ]
+}

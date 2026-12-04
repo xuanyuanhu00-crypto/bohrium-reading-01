@@ -1,0 +1,8 @@
+{
+  "case_id": "synthetic-assertion-set-20",
+  "output_contract": {
+    "assertions": "array",
+    "verification": "object",
+    "sources": "array"
+  }
+}

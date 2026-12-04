@@ -1,0 +1,47 @@
+{
+  "case_id": "example-case-000",
+  "status": "partial",
+  "summary": "EXAMPLE OUTPUT (not a real case result): draft migrated into the venue class; 3 compile errors fixed (missing booktabs, case-sensitive figure path, mismatched align environment); clean xelatex build passes in 3 passes with biber; one citation key lacks a .bib entry and is flagged for human confirmation.",
+  "artifacts": [
+    {"path": "main.tex", "role": "main-source"},
+    {"path": "refs.bib", "role": "bibliography"},
+    {"path": "figures/", "role": "figures"},
+    {"path": "main.pdf", "role": "compiled-preview"},
+    {"path": "build-report.json", "role": "build-report"}
+  ],
+  "build": {
+    "main_file": "main.tex",
+    "engine": "xelatex",
+    "engine_version": "XeTeX 3.141592653-2.6-0.999996 (TeX Live 2024)",
+    "bib_tool": "biber",
+    "commands": [
+      ["latexmk", "-xelatex", "-interaction=nonstopmode", "-file-line-error", "main.tex"]
+    ],
+    "passes": 3,
+    "clean_build_verified": true,
+    "reproduce": "latexmk -xelatex main.tex"
+  },
+  "fixes": [
+    {"id": 1, "file": "main.tex", "line": 18,
+     "before": "\\toprule",
+     "after": "% preamble: added \\usepackage{booktabs}\n\\toprule",
+     "reason": "undefined-control-sequence \\toprule (booktabs not loaded)",
+     "verified_by": "build pass 1, error #1 resolved"},
+    {"id": 2, "file": "sections/results.tex", "line": 7,
+     "before": "\\includegraphics{Fig2.pdf}",
+     "after": "\\includegraphics{fig2.pdf}",
+     "reason": "file-not-found on case-sensitive filesystem",
+     "verified_by": "build pass 1, error #2 resolved"}
+  ],
+  "sources": [
+    {"fact": "two-column layout and anonymous option required",
+     "location": "task.md, 格式约束"},
+    {"fact": "venue bibliography style spbasic",
+     "location": "template/README.md"}
+  ],
+  "uncertainties": [
+    {"kind": "missing-bib-entry",
+     "detail": "\\cite{li2024sparse} has no entry in refs.bib; the case material contains no full reference for it. Key left intact; needs the author's .bib."}
+  ],
+  "blockers": []
+}

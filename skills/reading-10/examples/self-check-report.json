@@ -1,0 +1,60 @@
+{
+  "scope": "Offline synthetic development self-check; no model or network calls.",
+  "source_sha256": "2635f0bff265e0429eb690fb0988dc6f3308f86adbe880a766ec867abf489cec",
+  "passed": true,
+  "checks": [
+    {
+      "name": "dependencies",
+      "passed": true,
+      "jsonschema": true
+    },
+    {
+      "name": "unit_tests",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "unit_test_count",
+      "passed": true,
+      "minimum": 12,
+      "observed": 17
+    },
+    {
+      "name": "innovation_ablation",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "ablation_metrics",
+      "passed": true
+    },
+    {
+      "name": "validate_note",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "assemble_result",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "dynamic_contract",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "end_to_end_content",
+      "passed": true
+    },
+    {
+      "name": "unsupported_numeric_rejected",
+      "passed": true,
+      "returncode": 1
+    },
+    {
+      "name": "package_limits",
+      "passed": true
+    }
+  ]
+}

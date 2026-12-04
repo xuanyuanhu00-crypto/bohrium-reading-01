@@ -1,0 +1,72 @@
+{
+  "scope": "Synthetic development ablation; not a base-Agent or official benchmark.",
+  "baseline": "Verbatim quote and numeric-token presence only; E7/E8 disabled.",
+  "cases": [
+    {
+      "id": "correct",
+      "error": false,
+      "baseline_pass": true,
+      "current_pass": true,
+      "current_error_codes": []
+    },
+    {
+      "id": "valid_explicit_causation",
+      "error": false,
+      "baseline_pass": true,
+      "current_pass": true,
+      "current_error_codes": []
+    },
+    {
+      "id": "valid_indirect_hedged_causation",
+      "error": false,
+      "baseline_pass": true,
+      "current_pass": true,
+      "current_error_codes": []
+    },
+    {
+      "id": "condition_value_swap",
+      "error": true,
+      "baseline_pass": true,
+      "current_pass": false,
+      "current_error_codes": [
+        "E7_CONDITION_VALUE_MISMATCH"
+      ]
+    },
+    {
+      "id": "table_cell_swap",
+      "error": true,
+      "baseline_pass": true,
+      "current_pass": false,
+      "current_error_codes": [
+        "E7_TABLE_CELL_MISMATCH"
+      ]
+    },
+    {
+      "id": "unsupported_sole_cause",
+      "error": true,
+      "baseline_pass": true,
+      "current_pass": false,
+      "current_error_codes": [
+        "E8_UNSUPPORTED_SOLE_CAUSE",
+        "E8_UNSUPPORTED_SOLE_CAUSE"
+      ]
+    },
+    {
+      "id": "cooccurrence_not_causation",
+      "error": true,
+      "baseline_pass": true,
+      "current_pass": false,
+      "current_error_codes": [
+        "E8_UNSUPPORTED_CAUSAL_WORDING"
+      ]
+    }
+  ],
+  "metrics": {
+    "cases_total": 7,
+    "baseline_errors_detected": 0,
+    "current_errors_detected": 4,
+    "current_correct_accepted": 3
+  },
+  "innovation_evidence": "Condition-value correspondence and causal-attribution checks reject four semantically invalid assertions accepted by quote/number checks.",
+  "limits": "Atomicity, relation choice and minimal sufficient evidence still require semantic review."
+}

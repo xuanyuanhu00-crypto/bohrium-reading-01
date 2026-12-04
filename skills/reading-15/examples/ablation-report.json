@@ -1,0 +1,77 @@
+{
+  "scope": "Synthetic development ablation; not a base-Agent or official benchmark.",
+  "baseline": "Verbatim quote plus same-name merging; no direction check or source-specific entity constraints.",
+  "direction_cases": [
+    {
+      "id": "correct_active",
+      "needs_direction_flag": false,
+      "baseline_pass_without_flag": true,
+      "current_pass": true,
+      "current_direction_flag": false,
+      "verified_evidence": 1,
+      "unresolved_evidence": 0,
+      "reversed_edges": 0
+    },
+    {
+      "id": "reversed",
+      "needs_direction_flag": true,
+      "baseline_pass_without_flag": true,
+      "current_pass": false,
+      "current_direction_flag": true,
+      "verified_evidence": 0,
+      "unresolved_evidence": 0,
+      "reversed_edges": 1
+    },
+    {
+      "id": "unresolved",
+      "needs_direction_flag": true,
+      "baseline_pass_without_flag": true,
+      "current_pass": true,
+      "current_direction_flag": true,
+      "verified_evidence": 0,
+      "unresolved_evidence": 1,
+      "reversed_edges": 0
+    },
+    {
+      "id": "correct_passive",
+      "needs_direction_flag": false,
+      "baseline_pass_without_flag": true,
+      "current_pass": true,
+      "current_direction_flag": false,
+      "verified_evidence": 1,
+      "unresolved_evidence": 0,
+      "reversed_edges": 0
+    }
+  ],
+  "same_name_sample": {
+    "baseline_merge_groups": 1,
+    "current_merge_groups": 0,
+    "current_candidate_pairs": 1,
+    "current_suggested": "keep_separate"
+  },
+  "same_name_material": {
+    "baseline_merge_groups": 1,
+    "current_merge_groups": 0,
+    "current_candidate_pairs": 1,
+    "current_suggested": "keep_separate"
+  },
+  "generic_method_control": {
+    "baseline_merge_groups": 1,
+    "current_merge_groups": 1,
+    "current_candidate_pairs": 0,
+    "current_suggested": "auto_merge"
+  },
+  "metrics": {
+    "baseline_direction_issues_flagged": 0,
+    "current_direction_issues_flagged": 2,
+    "current_correct_directions_accepted": 2,
+    "baseline_cross_paper_sample_merges": 1,
+    "current_cross_paper_sample_merges": 0,
+    "baseline_cross_paper_material_merges": 1,
+    "current_cross_paper_material_merges": 0,
+    "baseline_generic_method_merges": 1,
+    "current_generic_method_merges": 1
+  },
+  "innovation_evidence": "Direction spans/cues identify reversed and unresolved relations while accepting active/passive equivalents; Samples/Materials remain separate while generic Methods can merge.",
+  "limits": "Non-cue languages and relations without explicit evidence remain unresolved and require partial completion."
+}

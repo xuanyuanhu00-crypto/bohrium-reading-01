@@ -1,0 +1,10 @@
+{
+ "assertions_sha256": "5ecc8cecfef6b390e0eac2c284fb98abc46d8e66694e1e5821bd66778015a52f",
+ "pages_sha256": "9a5e7d4d6547bbbbf08dd0935f65c964b7fdb159514d9d1d7f002f52509dacbd",
+ "n_assertions": 20,
+ "n_errors": 0,
+ "n_warnings": 0,
+ "errors": [],
+ "warnings": [],
+ "passed": true
+}

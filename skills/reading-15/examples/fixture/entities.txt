@@ -1,0 +1,4 @@
+{"name":"X-ray diffraction","type":"Method","aliases":["XRD"],"attributes":{},"evidence":[{"source_id":"S1","paragraph_id":"s1-p1","quote":"X-ray diffraction (XRD) was applied to Sample A under the S1 protocol."}]}
+{"name":"Sample A (S1 protocol)","type":"Sample","aliases":["Sample A"],"attributes":{"protocol":"S1"},"evidence":[{"source_id":"S1","paragraph_id":"s1-p1","quote":"Sample A under the S1 protocol"}]}
+{"name":"XRD","type":"Method","aliases":["X-ray diffraction"],"attributes":{},"evidence":[{"source_id":"S2","paragraph_id":"s2-p1","quote":"XRD was applied to Sample A under the S2 protocol."}]}
+{"name":"Sample A (S2 protocol)","type":"Sample","aliases":["Sample A"],"attributes":{"protocol":"S2"},"evidence":[{"source_id":"S2","paragraph_id":"s2-p1","quote":"Sample A under the S2 protocol"}]}

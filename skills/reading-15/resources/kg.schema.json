@@ -1,0 +1,119 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "literature-knowledge-graph graph.json",
+  "type": "object",
+  "required": ["case_id", "sources", "nodes", "edges", "merge_log", "conflicts", "stats"],
+  "properties": {
+    "case_id": {"type": ["string", "null"]},
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source_id", "role"],
+        "properties": {
+          "source_id": {"type": "string", "pattern": "^S[0-9]+$"},
+          "role": {"type": "string", "enum": ["primary", "secondary"]},
+          "file": {"type": "string"},
+          "doi": {"type": "string"},
+          "title": {"type": "string"},
+          "authors": {},
+          "license": {"type": "string"},
+          "sha256": {"type": "string"}
+        }
+      }
+    },
+    "root_metadata": {
+      "type": "object",
+      "required": ["assigned_to"],
+      "properties": {
+        "assigned_to": {"const": "S1"},
+        "doi": {"type": "string"},
+        "title": {"type": "string"},
+        "authors": {}
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["node_id", "name", "type", "aliases", "attributes", "sources", "evidence"],
+        "properties": {
+          "node_id": {"type": "string", "pattern": "^N[0-9]{4}$"},
+          "name": {"type": "string", "minLength": 1},
+          "type": {"enum": ["Researcher", "Material", "Method", "Task", "Metric",
+                            "Conclusion", "Sample", "Dataset", "Condition", "Value"]},
+          "aliases": {"type": "array", "items": {"type": "string"}},
+          "attributes": {"type": "object"},
+          "sources": {"type": "array", "items": {"type": "string"}},
+          "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/evidence"}}
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["edge_id", "type", "subject", "object", "conditions",
+                     "source_role", "evidence", "sources"],
+        "properties": {
+          "edge_id": {"type": "string", "pattern": "^E[0-9]{4}$"},
+          "type": {"enum": ["uses", "applies_to", "evaluates_on", "measures",
+                            "reports_value", "outperforms", "compares_with",
+                            "supports", "contradicts", "extends"]},
+          "subject": {"type": "string", "pattern": "^N[0-9]{4}$"},
+          "object": {"type": "string", "pattern": "^N[0-9]{4}$"},
+          "conditions": {"type": "string"},
+          "source_role": {"enum": ["author_claim", "citation_report"]},
+          "evidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/evidence"}},
+          "sources": {"type": "array", "items": {"type": "string"}},
+          "cross_source_evidence": {"type": "boolean"}
+        }
+      }
+    },
+    "merge_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pair", "decision", "rationale"],
+        "properties": {
+          "pair": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+          "decision": {"enum": ["merged", "kept_separate"]},
+          "rationale": {"type": "string"},
+          "auto": {"type": "boolean"},
+          "evidence_paragraph_ids": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["topic"],
+        "properties": {
+          "topic": {"type": "string"},
+          "refs": {"type": "array", "items": {"type": "string"}},
+          "note": {"type": "string"},
+          "sources": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "unresolved": {"type": "array", "items": {"type": "string"}},
+    "change_log": {"type": "object"},
+    "stats": {"type": "object"}
+  },
+  "definitions": {
+    "evidence": {
+      "type": "object",
+      "required": ["source_id", "paragraph_id", "quote"],
+      "properties": {
+        "source_id": {"type": "string", "pattern": "^S[0-9]+$"},
+        "paragraph_id": {"type": "string", "minLength": 1},
+        "quote": {"type": "string", "minLength": 1},
+        "subject_span": {"type": "string", "minLength": 1},
+        "relation_span": {"type": "string", "minLength": 1},
+        "object_span": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"a":"Sample A (S1 protocol)","b":"Sample A (S2 protocol)","decision":"keep_separate","rationale":"The same label occurs in two independent synthetic papers with different protocols; no evidence identifies one shared physical sample.","evidence_paragraph_ids":["s1-p1","s2-p1"]}

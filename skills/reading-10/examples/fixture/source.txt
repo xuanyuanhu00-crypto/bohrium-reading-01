@@ -1,0 +1,2 @@
+Results
+At 25 °C the measured voltage was 2.0 V.

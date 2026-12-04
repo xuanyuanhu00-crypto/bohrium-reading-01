@@ -1,0 +1,12 @@
+{
+  "pages": [
+    {
+      "page": 1,
+      "text": "Sample A reached 42.6 MPa at 28 d.\nSample B reached 45.0 MPa at 28 d.\nThe device operated at 2.0 V.\nThe device current was 5 mA.\nThe reaction temperature was 25 °C.\nThe reaction lasted 24 h.\nMethod A outperforms Method B under identical conditions.\nCoating C inhibits dendrite growth.\nAdditive D enables fast ion transport.\nSynthesis E requires an inert atmosphere.\n"
+    },
+    {
+      "page": 2,
+      "text": "Defect density correlates with catalytic activity.\nMXene F is a two-dimensional material.\nThe carbon layer is part of composite G.\nCatalyst H exhibits high conductivity.\nDoped sample I has higher activity than pristine sample I.\nOxygen vacancies lead to band narrowing in material J.\nThe relative strengths at 28 d and 90 d are 87% and 91%, respectively.\n| Mix | 7 d (MPa) | 28 d (MPa) |\n| CS3 | 26.7 | 42.6 |\nThe results suggest that coating K may reduce polarization.\nPozzolanic reaction and strength development increased together.\n"
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "scope": "Offline synthetic development self-check; no model or network calls.",
+  "source_sha256": "65163b54baeb685228553ff7a630fec691d19e45f488bc0e4ee9ecc6cd232028",
+  "passed": true,
+  "checks": [
+    {
+      "name": "dependencies",
+      "passed": true,
+      "runtime": "standard library"
+    },
+    {
+      "name": "unit_tests",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "unit_test_count",
+      "passed": true,
+      "minimum": 17,
+      "observed": 17
+    },
+    {
+      "name": "innovation_ablation",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "ablation_metrics",
+      "passed": true
+    },
+    {
+      "name": "load_corpus",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "align_entities",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "build_graph",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "verify_graph",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "query_entity",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "query_relation",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "query_source",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "assemble_result",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "dynamic_contract",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "end_to_end_content",
+      "passed": true
+    },
+    {
+      "name": "stale_query_assembly",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "stale_query_partial",
+      "passed": true
+    },
+    {
+      "name": "forged_query_payload_assembly",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "forged_query_payload_partial",
+      "passed": true
+    },
+    {
+      "name": "forged_verification_assembly",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "forged_verification_partial",
+      "passed": true
+    },
+    {
+      "name": "package_limits",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "scope": "Synthetic development ablation; not a base-Agent or official benchmark.",
+  "baseline": "JSON Schema validation only; cross-record and evidence semantics disabled.",
+  "cases": [
+    {
+      "id": "valid",
+      "error": false,
+      "baseline_pass": true,
+      "current_pass": true,
+      "current_reason": ""
+    },
+    {
+      "id": "valid_author_interpretation",
+      "error": false,
+      "baseline_pass": true,
+      "current_pass": true,
+      "current_reason": ""
+    },
+    {
+      "id": "unsupported_numeric_value",
+      "error": true,
+      "baseline_pass": true,
+      "current_pass": false,
+      "current_reason": "C-OBS: numeric values/conditions absent from support excerpts: 45.0"
+    },
+    {
+      "id": "attribution_as_observation",
+      "error": true,
+      "baseline_pass": true,
+      "current_pass": false,
+      "current_reason": "C-OBS: direct_observation contains attribution or sole-cause wording; use author_interpretation or ai_inference"
+    },
+    {
+      "id": "missing_verbatim_excerpt",
+      "error": true,
+      "baseline_pass": true,
+      "current_pass": false,
+      "current_reason": "C-OBS: linked evidence ev-obs lacks a verbatim excerpt"
+    },
+    {
+      "id": "not_reported_unknown_document",
+      "error": true,
+      "baseline_pass": true,
+      "current_pass": false,
+      "current_reason": "not_reported[0]: unknown IDs doc-unknown"
+    }
+  ],
+  "metrics": {
+    "cases_total": 6,
+    "baseline_errors_detected": 0,
+    "current_errors_detected": 4,
+    "current_correct_accepted": 2
+  },
+  "innovation_evidence": "Evidence excerpts, numeric conditions, epistemic attribution and not-reported provenance add four detectable failure classes beyond Schema validity.",
+  "limits": "Whether an excerpt supports the complete scientific meaning still requires source review."
+}

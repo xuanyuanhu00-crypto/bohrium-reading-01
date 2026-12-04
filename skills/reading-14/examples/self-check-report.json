@@ -1,0 +1,74 @@
+{
+  "scope": "Offline synthetic development self-check; no model or network calls.",
+  "source_sha256": "da3c39d38c3c9e581c2dfd7dbe3c8ce0fc964143ebe3d2622f9bdd051f404841",
+  "passed": true,
+  "checks": [
+    {
+      "name": "dependencies",
+      "passed": true,
+      "runtime": "standard library"
+    },
+    {
+      "name": "unit_tests",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "unit_test_count",
+      "passed": true,
+      "minimum": 13,
+      "observed": 15
+    },
+    {
+      "name": "innovation_ablation",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "ablation_metrics",
+      "passed": true
+    },
+    {
+      "name": "build_twenty_assertions",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "validate_twenty_assertions",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "assemble_result",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "dynamic_contract",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "end_to_end_content",
+      "passed": true
+    },
+    {
+      "name": "semantic_error_rejected",
+      "passed": true,
+      "returncode": 1
+    },
+    {
+      "name": "assemble_with_forged_report",
+      "passed": true,
+      "returncode": 0
+    },
+    {
+      "name": "assembly_reruns_current_inputs",
+      "passed": true
+    },
+    {
+      "name": "package_limits",
+      "passed": true
+    }
+  ]
+}

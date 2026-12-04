@@ -1,0 +1,37 @@
+{
+  "id": "NP-<case_id>-A001",
+  "statement": "<一句话断言：单一可判真假命题，保留原文限定与强度措辞>",
+  "statement_lang": "en",
+  "subject": {"text": "<主体>", "type": "material|method|metric|dataset|device|organism|concept|other"},
+  "relation": "<见 resources/relation-vocabulary.md>",
+  "object": {"text": "<客体/属性>", "value": null, "unit": null},
+  "qualifiers": {
+    "conditions": "<实验条件：温度/浓度/电位窗口等，无则删除本对象>",
+    "population_or_scope": "<体系/数据集/样本范围>",
+    "method_context": "<方法前提，如 DFT calculations、in situ XRD>"
+  },
+  "strength": {"level": "established|suggestive|speculative",
+               "source_wording": "<原文强度措辞逐字>"} ,
+  "evidence": [
+    {
+      "quote": "<从 pages.json 逐字复制的最小充分片段>",
+      "page": 1,
+      "section": "<章节号或 Abstract 等，可 null>",
+      "locator": {"start": 0, "end": 0},
+      "support": "direct|indirect",
+      "note": "<indirect 时必填推论链>"
+    }
+  ],
+  "provenance": {
+    "paper_title": "<首页标题逐字>",
+    "authors": ["<全部作者按原文顺序>"],
+    "year": 2000,
+    "journal": "<期刊/会议/平台，无法确认填 null>",
+    "doi": "<页面印刷 DOI，无则 null>",
+    "version": "published|preprint|accepted|unknown",
+    "source_file": "<PDF 文件名>",
+    "extraction": {"extractor": "<pages.json 的 extractor>", "n_pages": 0}
+  },
+  "confidence": {"level": "high|medium|low", "basis": "<一句话依据>"},
+  "flags": []
+}
